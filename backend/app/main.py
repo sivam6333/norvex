@@ -1,3 +1,5 @@
+from secrets import compare_digest
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 import csv, io, json, uuid
 from datetime import datetime, timezone
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File
@@ -11,7 +13,8 @@ from .security import create_token, require_user
 from .memory import sha256_json, extract_entities, embed, embed_many
 
 app = FastAPI(title="Norvex API", version="1.0.0", description="Persistent investigative memory for security operations")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
 
 _graph_schema_ready = False
 GROUND_TRUTH_KEYS = {
@@ -48,8 +51,8 @@ def ensure_graph_schema(driver):
     _graph_schema_ready = True
 
 class Login(BaseModel):
-    username: str
-    password: str
+    username: str = Field(min_length=1, max_length=128)
+    password: str = Field(min_length=1, max_length=512)
 class InvestigateRequest(BaseModel):
     query: str = Field(min_length=3, max_length=5000)
     top_k: int = Field(default=8, ge=1, le=30)
@@ -72,7 +75,9 @@ def health():
 
 @app.post("/api/auth/login")
 def login(body: Login):
-    if body.username != settings.admin_username or body.password != settings.admin_password:
+    valid_user = compare_digest(body.username.encode(), settings.admin_username.encode())
+    valid_password = compare_digest(body.password.encode(), settings.admin_password.encode())
+    if not (valid_user and valid_password):
         raise HTTPException(status_code=401, detail="Invalid username or password")
     return {"access_token": create_token(body.username), "token_type": "bearer"}
 
@@ -194,10 +199,10 @@ def ingest_json(payload: dict, db=Depends(get_db), user: str = Depends(require_u
 
 @app.post("/api/ingest/csv")
 async def ingest_csv(file: UploadFile = File(...), db=Depends(get_db), user: str = Depends(require_user)):
-    if not file.filename.lower().endswith(".csv"):
+    if not (file.filename or "").lower().endswith(".csv"):
         raise HTTPException(400, "Upload a CSV file")
 
-    raw = await file.read()
+    raw = await file.read(50 * 1024 * 1024 + 1)
     if len(raw) > 50 * 1024 * 1024:
         raise HTTPException(413, "CSV maximum size is 50 MB per upload")
 
@@ -209,7 +214,7 @@ async def ingest_csv(file: UploadFile = File(...), db=Depends(get_db), user: str
 
         rows = list(csv.DictReader(io.StringIO(content)))
     except Exception as exc:
-        raise HTTPException(400, f"Could not parse CSV: {exc}")
+        raise HTTPException(400, "Could not parse CSV")
 
     if not rows:
         raise HTTPException(400, "CSV contains no data rows")
@@ -271,16 +276,17 @@ async def ingest_csv(file: UploadFile = File(...), db=Depends(get_db), user: str
 @app.post("/api/memory/consolidate")
 def consolidate(limit:int=200, db=Depends(get_db), user:str=Depends(require_user)):
     # Embedding generation is deliberately a separate, resumable batch operation.
-    from .memory import embed
     rows=db.execute(text("SELECT id,content FROM memories WHERE embedding IS NULL ORDER BY id LIMIT :lim"),{"lim":max(1,min(limit,1000))}).mappings().all()
     if not rows: return {"processed":0,"remaining":0,"message":"No pending memories"}
     try:
         vectors=embed_many([r['content'] for r in rows])
     except Exception as exc:
         raise HTTPException(503,f"Embedding model unavailable: {type(exc).__name__}")
-    if any(v is None for v in vectors): raise HTTPException(503,"Embedding model unavailable")
-    for row, vector in zip(rows,vectors):
-        db.execute(text("UPDATE memories SET embedding=CAST(:v AS vector) WHERE id=:id"),{"v":str(vector),"id":row['id']})
+    if vectors is None or len(vectors) != len(rows) or any(v is None for v in vectors): raise HTTPException(503,"Embedding model unavailable")
+    db.execute(
+        text("UPDATE memories SET embedding=CAST(:v AS vector) WHERE id=:id"),
+        [{"v": str(vector), "id": row["id"]} for row, vector in zip(rows, vectors)],
+    )
     db.commit()
     remaining=db.execute(text("SELECT count(*) FROM memories WHERE embedding IS NULL")).scalar_one()
     return {"processed":len(rows),"remaining":remaining,"message":"Memory embeddings generated"}
@@ -369,6 +375,8 @@ def cases(
 def memory_search(q: str, limit: int = 8, db=Depends(get_db), user: str = Depends(require_user)):
     import re
 
+    if not 1 <= len(q.strip()) <= 1000:
+        raise HTTPException(422, "Search length must be between 1 and 1000 characters")
     lim = max(1, min(limit, 30))
 
     # Extract useful indicators: IP addresses, UUIDs and numeric ports.
@@ -380,10 +388,8 @@ def memory_search(q: str, limit: int = 8, db=Depends(get_db), user: str = Depend
         re.IGNORECASE
     )
 
-    # Remove duplicate indicators while preserving order.
     terms = list(dict.fromkeys(terms))
 
-    # If no indicators were found, use the full query as a keyword.
     if not terms:
         terms = [q.strip()]
 
@@ -429,9 +435,9 @@ def memory_search(q: str, limit: int = 8, db=Depends(get_db), user: str = Depend
         seen.add(str(item["memory_uuid"]))
 
     # Semantic retrieval supplements exact indicator matching.
-    vector = embed(q)
+    vector = embed(q) if len(rows) < lim else None
 
-    if vector and len(rows) < lim:
+    if vector:
         vector_sql = """
             SELECT
                 memory_uuid,
@@ -628,7 +634,6 @@ def investigate(body: InvestigateRequest, db=Depends(get_db), user: str = Depend
             seen_cases.add(case_id)
 
     found = combined[:body.top_k]
-    # NORVEX_NEW_UI_PATCH (additive): how each case was found. Ranking/logic above is unchanged.
     _exact_case_ids = {str(r["case_uuid"]) for r in exact_found}
     for _item in found:
         _item["match_type"] = "exact" if str(_item["case_uuid"]) in _exact_case_ids else ("semantic" if vector else "keyword")

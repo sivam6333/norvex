@@ -12,7 +12,7 @@ bearer_scheme = HTTPBearer(auto_error=False)
 def create_token(subject: str) -> str:
     payload = {
         "sub": subject,
-        "exp": datetime.now(timezone.utc) + timedelta(hours=8)
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=45)
     }
     return jwt.encode(payload, settings.jwt_secret, algorithm=ALGORITHM)
 
@@ -26,8 +26,10 @@ def require_user(
         payload = jwt.decode(
             credentials.credentials,
             settings.jwt_secret,
-            algorithms=[ALGORITHM]
+            algorithms=[ALGORITHM], options={"require_exp": True, "require_sub": True}
         )
-        return str(payload["sub"])
+        if payload["sub"] != settings.admin_username:
+            raise HTTPException(401, "Unknown user")
+        return payload["sub"]
     except (JWTError, KeyError):
         raise HTTPException(status_code=401, detail="Invalid or expired token")
