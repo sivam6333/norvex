@@ -1,0 +1,702 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DIBlIz8C3gSQuDbYIqUuiFuxhF2LHeZgxjpUmp8lGvo='; style-src 'unsafe-inline'; img-src 'self' data:; form-action 'none'; base-uri 'none'; connect-src 'none'"><title>Norvex | Investigation archive</title><style>
+:root{color-scheme:dark;--bg:#151514;--ink:#f3f1ed;--mute:rgba(241,247,243,.7);--line:rgba(255,255,255,.2);--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.12);--acc:#ff8345;--accink:#1c120e;--warn:#e9d86a;--bad:#ff8a7a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 17px/1.6 'Onest',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+[hidden]{display:none!important}
+.mono,code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.82em}
+.bg{position:fixed;inset:0;z-index:-1}.bg svg{width:100%;height:100%;display:block}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2)}
+.btn{display:inline-block;padding:11px 24px;border-radius:999px;font-weight:500;font-size:16px;border:1px solid var(--line);background:var(--glass);cursor:pointer}
+.btn.go{background:var(--acc);color:var(--accink);border-color:var(--acc)}.btn.sm{padding:6px 16px;font-size:14px}.btn:disabled{opacity:.5;cursor:default}
+.sub{color:var(--mute);margin:0 0 4px;max-width:62ch}.tiny{font-size:14px;color:var(--mute);margin:10px 0 0;max-width:70ch}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;background:var(--glass)}.chip.h{border-color:var(--acc);color:var(--acc)}
+.tg{padding:3px 12px;border-radius:999px;font-size:13px;border:1px solid var(--acc);color:var(--acc);white-space:nowrap}.tg.s{border-color:var(--warn);color:var(--warn)}.tg.b{border-color:var(--bad);color:var(--bad)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+body:not([data-mode=home]) #v-home,body:not([data-mode=app]) .app,body:not([data-mode=app]) .tabs,body:not([data-mode=signin]) .si{display:none}
+/* ===== LANDING ===== */
+.frame{margin:16px;border-radius:28px;padding:22px 34px 30px;min-height:calc(100vh - 32px);display:flex;flex-direction:column}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+.logo{font-weight:600;font-size:20px;letter-spacing:.14em}
+.nav{display:flex;gap:4px;padding:5px;border-radius:999px;border:1px solid var(--line);background:var(--glass)}
+.nav a{padding:7px 18px;border-radius:999px;font-size:15px;font-weight:400}.nav a:first-child{background:var(--glass2)}
+.lpill{justify-self:end;padding:8px 20px;border-radius:999px;border:1px solid var(--line);font-size:15px;font-weight:400;background:var(--glass)}
+.rule{height:1px;background:var(--line);margin:20px -34px 0}
+.hero h1{margin:34px 0 0;font-weight:400;font-size:clamp(52px,9.4vw,136px);line-height:.94;letter-spacing:-.045em}
+.hero h1 span{display:block}.l2{margin-left:14%}.l3{margin-left:3%}
+.mid{display:grid;grid-template-columns:1fr minmax(260px,380px);gap:40px;margin-top:-22px;align-items:start}.mid p{margin:0}
+.hside{border-left:1px solid var(--line);padding-left:16px;color:var(--mute);margin-top:8px}
+.cta{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.foot{display:grid;grid-template-columns:1fr 300px 300px;gap:18px;align-items:end;margin-top:auto;padding-top:34px}
+.note{max-width:290px;color:var(--mute);border-left:1px solid var(--line);padding-left:14px}
+.card{border-radius:20px;padding:18px 20px;min-height:190px;display:flex;flex-direction:column}
+.card h3{margin:0 0 4px;font-weight:500;font-size:18px}.card p{margin:0;font-size:15px;color:var(--mute);line-height:1.5}
+.card svg{margin-top:auto;align-self:flex-end;width:100%;max-height:92px}.cap{font-size:12px;color:var(--mute);margin-top:6px}
+.lsec{max-width:1180px;margin:0 auto;padding:110px 24px 0}
+.lsec h2{font-weight:400;font-size:clamp(34px,5vw,60px);line-height:1.02;letter-spacing:-.035em;margin:0 0 14px;max-width:16ch}
+.lead{max-width:56ch;color:var(--mute);margin:0 0 40px}
+.flow{list-style:none;margin:0;padding:0;border-radius:24px;overflow:hidden}
+.flow li{display:grid;grid-template-columns:70px minmax(220px,.8fr) 1.4fr;gap:24px;padding:22px 30px;border-top:1px solid var(--line);align-items:baseline}.flow li:first-child{border-top:0}
+.flow b{font-weight:500;font-size:20px;letter-spacing:-.01em}.flow span{color:var(--mute)}.flow .n{color:var(--acc);font-size:14px}
+.demo{display:grid;grid-template-columns:1fr 292px;gap:28px;align-items:end}
+.console{border-radius:24px;display:grid;grid-template-columns:176px 1fr;overflow:hidden;font-size:14px}
+.csb{padding:18px 12px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;background:rgba(0,0,0,.18)}.csb b{font-size:15px;letter-spacing:.12em;padding:0 8px 12px}
+.csb a{padding:7px 10px;border-radius:10px;color:var(--mute)}.csb a.on{background:var(--glass2);color:var(--ink)}
+.cm{padding:22px;display:flex;flex-direction:column;gap:14px}.q{border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--mute);background:rgba(0,0,0,.15)}
+.as{border-left:3px solid var(--warn);padding:2px 0 2px 14px}.as b{font-weight:500;font-size:15px}.as p{margin:2px 0 0;color:var(--mute);line-height:1.5}
+.phone{width:292px;border-radius:44px;padding:11px;border:1px solid var(--line);background:rgba(3,14,10,.82);box-shadow:0 34px 70px rgba(0,0,0,.45);justify-self:end}
+.scr{border-radius:34px;padding:14px 16px 12px;background:linear-gradient(180deg,#0f3a31,#08201a);min-height:560px;display:flex;flex-direction:column;gap:12px;font-size:14px}
+.sbar{display:flex;justify-content:space-between;font-size:12px;font-weight:500}.pt{margin:4px 0 0;font-size:26px;font-weight:400;letter-spacing:-.03em;line-height:1.1}
+.pc{border:1px solid var(--line);border-radius:18px;padding:12px 14px;background:var(--glass)}.pc b{font-weight:500}.pc p{margin:3px 0 0;color:var(--mute);font-size:13px;line-height:1.45}
+.ptabs{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:11px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
+.ptabs i{display:block;width:6px;height:6px;border-radius:50%;background:var(--mute);margin:0 auto 4px}.ptabs .on{color:var(--acc)}.ptabs .on i{background:var(--acc)}
+.split{display:grid;grid-template-columns:1.2fr .8fr;gap:56px;align-items:start}
+.big{font-size:clamp(28px,3.6vw,46px);line-height:1.12;letter-spacing:-.03em;font-weight:400;margin:0}
+.int{border-radius:24px;padding:26px 28px}.int h3{margin:0 0 14px;font-weight:500;font-size:20px}
+.int .r{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);color:var(--mute)}.int .r b{color:var(--ink);font-weight:500}
+.end{margin:110px 16px 16px;border-radius:28px;padding:48px 34px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.end h2{margin:0;max-width:18ch;font-weight:400;font-size:clamp(34px,5vw,60px);line-height:1.02;letter-spacing:-.035em}
+/* ===== APP ===== */
+.app{display:grid;grid-template-columns:236px 1fr;gap:16px;padding:16px;min-height:100vh}
+.side{border-radius:26px;padding:22px 14px;display:flex;flex-direction:column;gap:2px;position:sticky;top:calc(16px + env(safe-area-inset-top,0px));height:calc(100vh - 32px - env(safe-area-inset-top,0px))}
+.side .logo{font-size:19px;padding:0 12px 4px}.tag{padding:0 12px 18px;color:var(--mute);font-size:13px}
+.side a,.side button.lnk{padding:9px 12px;border-radius:12px;color:var(--mute);font-size:16px;background:none;border:0;text-align:left;cursor:pointer}.side a.on{background:var(--glass2);color:var(--ink)}.side a:hover,.side button.lnk:hover{color:var(--ink)}
+.stat{margin-top:auto;padding:12px 0 0;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn);margin-right:8px}.dot.ok{background:var(--acc)}
+main{min-width:0;display:flex;flex-direction:column;gap:16px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px 0 8px;flex-wrap:wrap}
+.pill{padding:6px 16px;border-radius:999px;border:1px solid var(--line);font-size:14px;background:var(--glass)}.pill.s{border-color:var(--warn);color:var(--warn)}
+.alert{border:1px solid var(--bad);color:var(--bad);border-radius:16px;padding:10px 16px;background:rgba(255,138,122,.08)}
+main h1{font-weight:400;font-size:clamp(38px,5.6vw,76px);line-height:.98;letter-spacing:-.045em;margin:6px 0 8px}
+h2.h{font-weight:500;font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+.panel{border-radius:24px;padding:24px 26px}.grid2{display:grid;grid-template-columns:1.3fr .7fr;gap:16px}.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.view{display:none;flex-direction:column;gap:16px}.view.on{display:flex}
+input,select,textarea{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;width:100%}textarea{resize:vertical}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}select option{color:#111}
+.msg{border-left:3px solid var(--acc);padding:2px 0 2px 14px;margin:8px 0}.msg.w{border-color:var(--warn)}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);border-radius:24px;overflow:hidden}.stats.c4{grid-template-columns:repeat(4,1fr)}
+.stats div{padding:20px;border-left:1px solid var(--line)}.stats div:first-child{border-left:0}
+.stats small{display:block;color:var(--mute);font-size:14px;line-height:1.3}.stats strong{font-weight:400;font-size:34px;letter-spacing:-.03em}
+.life{list-style:none;margin:12px 0 0;padding:0}.life li{display:grid;grid-template-columns:40px 1fr;padding:11px 0;border-top:1px solid var(--line)}.life i{font-style:normal;color:var(--acc)}
+.kv .r{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);color:var(--mute)}.kv b{color:var(--ink);font-weight:500}
+.drop{border:1px dashed var(--line);border-radius:20px;padding:34px 22px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.tools{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px}
+.item{border-top:1px solid var(--line);padding:16px 0;display:flex;flex-direction:column;gap:8px}.item:first-child{border-top:0}
+.head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}.head b{font-weight:500;font-size:18px}.head span{color:var(--mute);font-size:15px}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.fields div{border:1px solid var(--line);border-radius:14px;padding:8px 12px;overflow-wrap:anywhere}.fields small{display:block;color:var(--mute);font-size:12px}
+details{color:var(--mute);font-size:14px}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(0,0,0,.25);border-radius:12px;padding:12px;font-size:12px;font-family:'JetBrains Mono',monospace}
+.vf{display:grid;grid-template-columns:160px 1fr auto;gap:10px}.uu{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--mute);font-size:14px}
+.sr{display:grid;grid-template-columns:1fr auto auto;gap:10px}
+.gw{display:grid;grid-template-columns:1fr 280px;gap:16px}
+.gc{overflow:auto;border-radius:20px;border:1px solid var(--line);background:rgba(0,0,0,.18)}
+.gc svg{display:block;min-width:1200px;width:100%;height:auto}
+.gc text{fill:var(--ink);font-size:12px;font-family:'JetBrains Mono',monospace}.gc .ty{fill:var(--mute);font-size:12px;font-family:'Onest',sans-serif}.gc .el{fill:var(--mute);font-size:10px}
+.gc circle{stroke:var(--acc);fill:rgba(52,224,127,.18);cursor:pointer;stroke-width:1.5}.gc circle.n{stroke:var(--warn);fill:rgba(233,216,106,.16)}.gc circle.sel{stroke-width:4}
+.gc line{stroke:rgba(255,255,255,.45);stroke-width:1.4}.gc .dim{opacity:.18}
+.empty{text-align:left;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}.tbl td,.tbl th{padding:11px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:top}.tbl th{font-weight:400;color:var(--mute);font-size:13px;border-top:0}
+.wrap{overflow-x:auto}.pg{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.si{min-height:100vh;place-items:center;padding:20px}.si form{width:min(420px,100%);display:flex;flex-direction:column;gap:12px}
+.si h1{font-weight:400;font-size:44px;letter-spacing:-.04em;margin:0;line-height:1}
+.tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;border-radius:24px;padding:8px;overflow-x:auto;gap:2px;background:rgba(6,19,15,.72);display:none}
+@media (max-width:1060px){.stats{grid-template-columns:repeat(3,1fr)}.stats div:nth-child(4){border-left:0}.stats div:nth-child(n+4){border-top:1px solid var(--line)}.grid2,.gw{grid-template-columns:1fr}.stats.c4{grid-template-columns:repeat(2,1fr)}.stats.c4 div:nth-child(3){border-left:0}.stats.c4 div:nth-child(n+3){border-top:1px solid var(--line)}}
+@media (max-width:980px){.foot{grid-template-columns:1fr 1fr}.note{grid-column:1/-1;max-width:none}.demo{grid-template-columns:1fr}.phone{justify-self:center}.split{grid-template-columns:1fr;gap:32px}}
+@media (max-width:820px){
+ body[data-mode=app] .tabs{display:flex}
+ .app{grid-template-columns:1fr;padding:10px 10px calc(86px + env(safe-area-inset-bottom,0px))}.side{display:none}
+ .tabs a{flex:0 0 auto;min-width:68px;padding:6px 8px;text-align:center;font-size:12px;color:var(--mute);border-radius:16px}.tabs a i{display:block;width:6px;height:6px;border-radius:50%;background:var(--mute);margin:0 auto 4px}
+ .tabs a.on{color:var(--acc);background:var(--glass2)}.tabs a.on i{background:var(--acc)}
+ .panel{padding:20px 18px;border-radius:22px}.cols3,.fields{grid-template-columns:1fr 1fr}.tools,.sr,.vf{grid-template-columns:1fr}
+ .stats{grid-template-columns:1fr 1fr}.stats div{border-left:0!important;border-top:1px solid var(--line)}.stats div:nth-child(-n+2){border-top:0}.stats div:nth-child(even){border-left:1px solid var(--line)!important}
+}
+@media (max-width:760px){
+ .frame{margin:10px;padding:16px 18px 22px;border-radius:24px;min-height:auto}
+ .top{grid-template-columns:1fr auto}.nav{grid-column:1/-1;order:3;overflow-x:auto;justify-content:flex-start}.nav a{white-space:nowrap}
+ .rule{margin:16px -18px 0}.hero h1{margin-top:26px}.l2,.l3{margin-left:0}
+ .mid{grid-template-columns:1fr;margin-top:18px;gap:20px}.foot{grid-template-columns:1fr}.card{min-height:170px}
+ .lsec{padding:80px 16px 0}.flow li{grid-template-columns:44px 1fr;gap:4px 14px;padding:18px 20px}.flow li span:last-child{grid-column:2}
+ .console{grid-template-columns:1fr}.csb{display:none}.end{margin:80px 10px 10px;padding:34px 22px}
+}
+#mockbar{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--warn);color:#1b1700;text-align:center;font-size:14px;font-weight:500;padding:6px 12px}body.mock{padding-top:34px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+:root{--bg:#141413;--acc:#ff8954;--ink:#faf7ef;--line:#383937;--glass:#1d1e1d;--glass2:#282927;--mute:#bdbab3}
+body{font:400 16px/1.5 Arial,sans-serif;background:var(--bg);color:var(--ink)}
+body.mock{padding:0}
+#mockbar{position:static;font:11px/1.4 monospace;color:#e9a883;background:#251f1c;letter-spacing:.06em;padding:7px}
+#v-home{margin:0 auto;max-width:1650px;width:100%;padding:0 5vw 3vw}
+.nx-head,.nx-head nav,.nx-logo,.nx-meta,.nx-actions,.nx-list a,.nx-figure figcaption{display:flex;align-items:center}
+.nx-head{justify-content:space-between;min-height:86px;border-bottom:1px solid var(--line);font-size:15px}
+.nx-head nav{gap:36px;color:#ceccc7}.nx-head a:hover,.nx-list a:hover,.nx-figure button:hover{color:var(--acc)}
+.nx-logo{font-size:29px;font-weight:600;letter-spacing:-1.6px;gap:12px}.nx-logo svg{color:var(--acc)}
+.nx-cover{display:grid;grid-template-columns:49% 51%;align-items:center;min-height:clamp(520px,71vh,900px);padding:3vw 0}
+.nx-story{z-index:1}.nx-meta,.nx-figure figcaption,.nx-list small{font:12px/1.5 monospace;text-transform:uppercase;letter-spacing:.07em;color:#bbb8b0}
+.nx-meta i{width:8px;height:8px;background:var(--acc);margin-right:12px}
+.nx-story h1{font:500 clamp(64px,8.1vw,140px)/.93 Arial,sans-serif;letter-spacing:-.075em;margin:35px 0 26px;text-align:left}
+.nx-story em{font:italic 1.1em/.92 Georgia,serif;letter-spacing:-.066em;color:#ff8954}
+.nx-story p{max-width:410px;font-size:clamp(16px,1.38vw,21px);color:#c6c3bb;line-height:1.55;margin:0}
+.nx-actions{margin-top:36px;gap:28px;flex-wrap:wrap;font-size:15px}.nx-actions a:first-child{padding:17px 21px;background:var(--acc);color:#17120d;font-weight:bold;border-radius:4px;transition:.22s}.nx-actions span{padding-left:22px}
+.nx-actions a:first-child:hover{background:#ffad83;transform:translateY(-3px)}.nx-actions a+a{border-bottom:1px solid #8d8c88;padding:6px 0}
+.nx-figure{margin:0;min-width:0}.nx-mesh{background:radial-gradient(ellipse,#45281c55,transparent 65%),radial-gradient(#494942 0.7px,transparent .95px) center/19px 19px;position:relative}
+.nx-mesh svg{display:block;width:100%;max-height:65vh;margin:auto;overflow:visible}.nx-wire{transform-origin:320px 334px;animation:orbitwire 64s linear infinite}
+@keyframes orbitwire{to{transform:rotate(360deg)}}
+.nx-figure figcaption{justify-content:space-between;font-size:10px}.nx-figure button{background:none;color:inherit;border:0;padding:12px 0 12px 10px;font:inherit;text-transform:uppercase;cursor:pointer}
+.nx-list{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line)}
+.nx-list a{padding:27px 4%;gap:16px;font-size:clamp(15px,1.5vw,23px);transition:.2s}.nx-list b{font-weight:400}.nx-list span{margin-left:auto}.nx-list small{color:var(--acc)}.nx-list a+a{border-left:1px solid var(--line)}
+.app .glass,.si .glass,.tabs.glass{background:#1c1d1c;border-radius:10px;backdrop-filter:none;box-shadow:none}
+.app .side a.on,.tabs a.on,.btn.go{background:#ff8954;color:#21140d}
+.app .panel,.app .stats{border-radius:9px}.app .stats strong{color:#ffab7c;font-variant-numeric:tabular-nums}.app .side .logo{color:#ffa170}
+.app .btn,.si .btn{border-radius:6px;min-height:44px}.app h1,.app h2,.si h1{letter-spacing:-.04em}.app main{min-width:0}.app .view.on{animation:arrive .25s ease-out}
+@keyframes arrive{from{opacity:0;transform:translateY(6px)}}
+@media(max-width:830px){.nx-head nav{display:none}.nx-cover{grid-template-columns:1fr;padding:42px 0 20px}.nx-story h1{font-size:clamp(55px,14vw,102px);margin:23px 0}.nx-head{min-height:70px}.nx-story p{max-width:500px}.nx-figure{width:min(100%,470px);margin:15px auto 0}.nx-actions{gap:16px;font-size:14px;margin-top:24px}.nx-actions a:first-child{padding:14px}.nx-actions span{padding-left:8px}.nx-list{grid-template-columns:1fr}.nx-list a+a{border-left:0;border-top:1px solid var(--line)}.nx-list a{padding:19px 0}.nx-logo{font-size:24px}.nx-meta{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.app .view.on{animation:none}}
+
+*{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,textarea{touch-action:manipulation}
+@media(max-width:820px){
+ .app, .app main, .view,.panel,.fields>*,.vf>*,.stats>*,.gw>*,.tools>*,.grid2>*,.sr>*,.item,.item .head>*, .si form{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ .app{grid-template-columns:minmax(0,1fr);padding:8px 10px calc(132px + env(safe-area-inset-bottom))}
+ .app .bar{padding:0;gap:6px}.bar .pill{padding:4px 8px;font-size:12px}.bar #mockpill{display:none}
+ .app .bar .pill:last-child{display:flex;align-items:center;flex-wrap:wrap;width:100%;gap:8px;justify-content:space-between}
+ .app .bar #rf{margin-left:auto!important}
+ .app .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div{padding:14px 10px}.stats strong{font-size:clamp(23px,6vw,36px)}
+ .app .panel{padding:16px}.app .h{font-size:22px}.app h1{font-size:clamp(30px,8vw,46px);line-height:1.06}
+ .app .btn,.si .btn,.app input,.app select,.app textarea,.si input{max-width:100%;min-width:0;white-space:normal;font-size:16px}
+ .app .btn,.si .btn{padding:10px 13px}
+ .app .head,.app .r,.app .chips{flex-wrap:wrap}.app .chip,.app .tg,.app code,.app b{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+ .app .gc svg.compactGraph{min-width:0;width:100%;max-width:420px;margin:auto}
+ .gc{max-height:60svh}.app .grid2,.app .gw,.app .vf,.app .tools,.app .sr{grid-template-columns:minmax(0,1fr)}
+ body[data-mode=app] .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom));padding:5px;background:#21211f}
+ body[data-mode=app] .tabs a{display:grid;place-items:center;padding:4px 1px;min-width:0;min-height:44px;font:500 clamp(11px,3vw,14px)/1.2 Arial;letter-spacing:-.02em;border-radius:6px}
+ .tabs a i{display:none}.tabs a.on{background:#ff8954;color:#20140d}
+ html{scroll-padding-bottom:130px}
+ .nx-actions a,.nx-figure button,.nx-head a{display:inline-flex;align-items:center;min-height:44px;justify-content:center}
+ .nx-actions{gap:12px}.nx-actions a:first-child{gap:7px}.nx-figure button{padding-inline:4px}
+ .nx-head{min-height:64px}.nx-cover{padding-top:30px}.nx-story h1{margin:21px 0}.nx-mesh{padding:8px}.nx-wire{transform-origin:320px 334px}
+ .nx-list a{min-height:60px}.nx-figure figcaption{letter-spacing:.02em}.nx-story p{font-size:16px}
+}
+@media(max-width:420px){.app .cols3,.app .fields{grid-template-columns:minmax(0,1fr)}.nx-actions{font-size:13px;gap:10px}.nx-actions a:first-child{padding:14px 12px}.nx-actions span{padding-left:0}.nx-logo{font-size:22px;gap:7px}.nx-head>a:last-child{font-size:14px}}
+@media(max-width:355px){.nx-actions{display:grid;grid-template-columns:1fr;gap:4px}.nx-actions a+a{border:0}.nx-meta{letter-spacing:.02em}.nx-figure figcaption{font-size:9px}.nx-story h1{font-size:49px}}
+@media(max-height:500px) and (max-width:820px){body[data-mode=app] .tabs{position:static;grid-template-columns:repeat(4,1fr);margin:8px}.app{padding-bottom:10px;min-height:auto}}
+</style><link rel="icon" href="./favicon.svg"><meta name="description" content="Explore a simulated security investigation with historical cases, analyst feedback and linked evidence."><meta property="og:type" content="website"><meta property="og:title" content="Norvex | Investigation archive"><meta property="og:description" content="Explore a simulated security investigation with historical cases, analyst feedback and linked evidence."><meta property="og:image" content="https://sivamdangua.pages.dev/norvex/share.png"><meta property="og:url" content="https://sivamdangua.pages.dev/norvex/"><link rel="canonical" href="https://sivamdangua.pages.dev/norvex/"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#b84414"></head><body data-mode="home">
+<div id="mockbar" hidden role="status">Demo · Sample results only. Changes are not saved.</div>
+<div id="v-home">
+<header class="nx-head"><a class="nx-logo" href="#home"><svg width="35" height="30" viewBox="0 0 35 30" fill="currentColor"><path d="M0 30V0h6l19 30h-7L6 11v19zm35-30v30h-6L10 0h7l12 19V0z"/></svg>Norvex</a><nav><a href="#cases">Cases</a><a href="#memory">Memory</a><a href="#audit">Audit log</a></nav><a href="#overview">Workspace ↗</a></header>
+<div class="nx-cover">
+<div class="nx-story"><div class="nx-meta"><i></i> Security operations &nbsp; / &nbsp; 01</div>
+<h1>Trace the<br> <em>evidence.</em></h1>
+<p>Search past incidents, follow shared IP addresses and review the decisions behind each case.</p>
+<div class="nx-actions"><a href="#investigate">Start investigation <span>↗</span></a><a href="#overview">View dashboard</a></div></div>
+<figure class="nx-figure"><div class="nx-mesh"><svg viewBox="-12 0 664 664" aria-hidden="true"><g class="nx-wire"><ellipse transform="translate(495.21 258.78) rotate(26.2)" rx="1.0" ry="66.0" stroke="#9d3516" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(300.36 521.42) rotate(145.2)" rx="1.1" ry="66.3" stroke="#9d3516" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(167.06 216.48) rotate(-92.7)" rx="1.8" ry="65.7" stroke="#9d3516" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(167.83 226.71) rotate(-95.8)" rx="2.4" ry="66.6" stroke="#9d3516" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(291.84 527.01) rotate(148.3)" rx="3.2" ry="65.4" stroke="#9d3516" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(485.83 254.47) rotate(23.2)" rx="3.8" ry="66.9" stroke="#9d3516" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(504.17 263.50) rotate(29.3)" rx="4.6" ry="65.1" stroke="#9d3516" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(308.74 515.26) rotate(142.2)" rx="5.2" ry="67.1" stroke="#9d3516" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(166.85 206.43) rotate(-89.6)" rx="6.0" ry="64.8" stroke="#9d3516" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(169.16 237.09) rotate(-98.8)" rx="6.5" ry="67.4" stroke="#9d3516" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(283.21 532.02) rotate(151.5)" rx="7.4" ry="64.4" stroke="#9d3516" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(476.04 250.57) rotate(20.3)" rx="7.9" ry="67.7" stroke="#9d3516" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(512.66 268.59) rotate(32.5)" rx="8.8" ry="64.1" stroke="#9d3516" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(316.96 508.55) rotate(139.3)" rx="9.2" ry="67.9" stroke="#9d3616" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(167.20 196.61) rotate(-86.4)" rx="10.1" ry="63.8" stroke="#9e3616" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(171.05 247.60) rotate(-101.6)" rx="10.5" ry="68.2" stroke="#9e3616" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(274.51 536.44) rotate(154.7)" rx="11.5" ry="63.4" stroke="#9e3617" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(465.87 247.10) rotate(17.4)" rx="11.7" ry="68.4" stroke="#9e3617" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(520.68 274.03) rotate(35.9)" rx="12.8" ry="63.1" stroke="#9e3717" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(324.97 501.31) rotate(136.5)" rx="12.9" ry="68.6" stroke="#9e3717" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(168.08 187.03) rotate(-83.0)" rx="14.1" ry="62.7" stroke="#9f3717" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(173.50 258.19) rotate(-104.4)" rx="14.1" ry="68.8" stroke="#9f3717" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(265.76 540.25) rotate(158.1)" rx="15.4" ry="62.4" stroke="#9f3818" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(455.37 244.08) rotate(14.6)" rx="15.3" ry="69.0" stroke="#9f3818" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(528.18 279.80) rotate(39.3)" rx="16.7" ry="62.0" stroke="#a03818" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(332.76 493.55) rotate(133.7)" rx="16.5" ry="69.2" stroke="#a03918" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(169.51 177.74) rotate(-79.5)" rx="17.9" ry="61.6" stroke="#a03918" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(176.51 268.82) rotate(-107.2)" rx="17.6" ry="69.4" stroke="#a03918" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(257.01 543.46) rotate(161.6)" rx="19.0" ry="61.3" stroke="#a13a19" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(444.55 241.53) rotate(11.9)" rx="18.6" ry="69.6" stroke="#a13a19" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(535.16 285.88) rotate(42.8)" rx="20.2" ry="60.9" stroke="#a13a19" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(340.29 485.29) rotate(131.0)" rx="19.7" ry="69.8" stroke="#a23b19" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(171.45 168.77) rotate(-75.9)" rx="21.3" ry="60.5" stroke="#a23b1a" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(180.08 279.48) rotate(-109.9)" rx="20.7" ry="69.9" stroke="#a23b1a" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(248.27 546.06) rotate(165.3)" rx="22.3" ry="60.2" stroke="#a33c1a" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(433.45 239.45) rotate(9.3)" rx="21.6" ry="70.1" stroke="#a33c1a" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(541.59 292.23) rotate(46.5)" rx="23.3" ry="59.8" stroke="#a33d1b" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(347.54 476.56) rotate(128.4)" rx="22.6" ry="70.2" stroke="#a43d1b" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(173.91 160.14) rotate(-72.2)" rx="24.3" ry="59.4" stroke="#a43e1b" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(184.20 290.11) rotate(-112.5)" rx="23.5" ry="70.3" stroke="#a43e1c" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(239.60 548.04) rotate(169.1)" rx="25.2" ry="59.0" stroke="#a53f1c" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(422.10 237.87) rotate(6.7)" rx="24.3" ry="70.4" stroke="#a53f1c" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(547.45 298.84) rotate(50.3)" rx="26.1" ry="58.6" stroke="#a6401d" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(354.48 467.38) rotate(125.8)" rx="25.2" ry="70.5" stroke="#a6401d" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(176.86 151.89) rotate(-68.4)" rx="26.9" ry="58.3" stroke="#a6411d" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(188.87 300.69) rotate(-115.1)" rx="26.0" ry="70.6" stroke="#a7411d" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(231.01 549.40) rotate(173.0)" rx="27.7" ry="57.9" stroke="#a7421e" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(410.54 236.78) rotate(4.1)" rx="26.7" ry="70.7" stroke="#a8421e" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(552.73 305.67) rotate(54.3)" rx="28.4" ry="57.5" stroke="#a8431f" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(361.08 457.77) rotate(123.2)" rx="27.4" ry="70.8" stroke="#a9431f" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(180.30 144.05) rotate(-64.3)" rx="29.1" ry="57.1" stroke="#a9441f" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(194.06 311.18) rotate(-117.6)" rx="28.1" ry="70.9" stroke="#aa4520" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(222.54 550.14) rotate(177.0)" rx="29.7" ry="56.7" stroke="#aa4520" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(398.80 236.21) rotate(1.6)" rx="28.8" ry="70.9" stroke="#ab4620" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(557.40 312.69) rotate(58.4)" rx="30.3" ry="56.4" stroke="#ab4621" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(367.33 447.76) rotate(120.7)" rx="29.4" ry="70.9" stroke="#ac4721" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(184.19 136.63) rotate(-60.2)" rx="30.9" ry="56.0" stroke="#ac4822" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(199.77 321.55) rotate(-120.1)" rx="30.0" ry="71.0" stroke="#ad4822" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(214.23 550.27) rotate(-178.8)" rx="31.4" ry="55.6" stroke="#ad4922" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(386.92 236.14) rotate(-0.9)" rx="30.5" ry="71.0" stroke="#ae4a23" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(561.47 319.88) rotate(62.7)" rx="31.8" ry="55.2" stroke="#ae4a23" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(373.20 437.38) rotate(118.3)" rx="31.1" ry="71.0" stroke="#af4b24" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(188.53 129.68) rotate(-55.9)" rx="32.3" ry="54.9" stroke="#b04c24" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(205.99 331.77) rotate(-122.6)" rx="31.6" ry="71.0" stroke="#b04c25" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(206.10 549.79) rotate(-174.4)" rx="32.6" ry="54.5" stroke="#b14d25" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(374.93 236.59) rotate(-3.4)" rx="32.0" ry="71.0" stroke="#b14e25" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(564.91 327.20) rotate(67.0)" rx="33.0" ry="54.1" stroke="#b24e26" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(378.68 426.66) rotate(115.8)" rx="32.4" ry="71.0" stroke="#b24f26" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(193.28 123.20) rotate(-51.5)" rx="33.3" ry="53.8" stroke="#b35027" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(212.70 341.81) rotate(-125.0)" rx="32.8" ry="70.9" stroke="#b45127" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(198.19 548.71) rotate(-169.9)" rx="33.6" ry="53.4" stroke="#b45128" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(362.86 237.56) rotate(-5.8)" rx="33.2" ry="70.9" stroke="#b55228" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(567.71 334.62) rotate(71.6)" rx="33.8" ry="53.1" stroke="#b65329" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(383.73 415.63) rotate(113.4)" rx="33.5" ry="70.8" stroke="#b65429" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(198.44 117.23) rotate(-46.9)" rx="34.0" ry="52.7" stroke="#b7542a" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(219.89 351.62) rotate(-127.4)" rx="33.8" ry="70.7" stroke="#b7552a" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(190.53 547.03) rotate(-165.3)" rx="34.2" ry="52.4" stroke="#b8562b" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(350.76 239.04) rotate(-8.2)" rx="34.1" ry="70.7" stroke="#b9572b" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(569.88 342.11) rotate(76.2)" rx="34.3" ry="52.0" stroke="#b9582c" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(388.35 404.32) rotate(111.0)" rx="34.4" ry="70.6" stroke="#ba582c" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(203.97 111.79) rotate(-42.2)" rx="34.4" ry="51.7" stroke="#bb592d" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(227.53 361.19) rotate(-129.8)" rx="34.6" ry="70.5" stroke="#bb5a2d" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(183.15 544.77) rotate(-160.6)" rx="34.5" ry="51.4" stroke="#bc5b2e" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(338.65 241.04) rotate(-10.6)" rx="34.8" ry="70.3" stroke="#bd5c2e" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(571.39 349.65) rotate(81.0)" rx="34.6" ry="51.1" stroke="#bd5c2f" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(392.52 392.75) rotate(108.6)" rx="34.9" ry="70.2" stroke="#be5d2f" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(209.85 106.89) rotate(-37.4)" rx="34.6" ry="50.7" stroke="#bf5e30" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(235.60 370.49) rotate(-132.2)" rx="35.1" ry="70.1" stroke="#bf5f30" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(176.07 541.94) rotate(-155.8)" rx="34.6" ry="50.4" stroke="#c06031" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(326.58 243.56) rotate(-12.9)" rx="35.2" ry="69.9" stroke="#c16131" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(572.26 357.19) rotate(85.9)" rx="34.6" ry="50.1" stroke="#c16132" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(396.22 380.98) rotate(106.3)" rx="35.3" ry="69.8" stroke="#c26232" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(216.05 102.56) rotate(-32.5)" rx="34.6" ry="49.8" stroke="#c36333" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(244.08 379.48) rotate(-134.5)" rx="35.3" ry="69.6" stroke="#c46433" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(169.33 538.55) rotate(-150.8)" rx="34.6" ry="49.5" stroke="#c46534" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(314.58 246.58) rotate(-15.3)" rx="35.4" ry="69.4" stroke="#c56634" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(572.48 364.71) rotate(90.8)" rx="34.5" ry="49.2" stroke="#c66635" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(399.44 369.02) rotate(103.9)" rx="35.4" ry="69.3" stroke="#c66736" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(222.55 98.81) rotate(-27.5)" rx="34.4" ry="49.0" stroke="#c76836" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(252.95 388.14) rotate(-136.9)" rx="35.4" ry="69.1" stroke="#c86937" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(162.96 534.62) rotate(-145.8)" rx="34.3" ry="48.7" stroke="#c86a37" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(302.69 250.09) rotate(-17.6)" rx="35.3" ry="68.9" stroke="#c96b38" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(572.05 372.17) rotate(95.8)" rx="34.2" ry="48.4" stroke="#ca6c38" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(402.18 356.91) rotate(101.6)" rx="35.3" ry="68.6" stroke="#cb6d39" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(229.32 95.65) rotate(-22.5)" rx="34.0" ry="48.2" stroke="#cb6d39" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(262.19 396.44) rotate(-139.2)" rx="35.2" ry="68.4" stroke="#cc6e3a" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(156.98 530.17) rotate(-140.8)" rx="33.9" ry="47.9" stroke="#cd6f3a" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(290.93 254.10) rotate(-20.0)" rx="35.1" ry="68.2" stroke="#ce703b" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(570.97 379.55) rotate(100.8)" rx="33.7" ry="47.7" stroke="#ce713c" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(404.42 344.69) rotate(99.2)" rx="34.9" ry="67.9" stroke="#cf723c" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(236.32 93.10) rotate(-17.5)" rx="33.5" ry="47.5" stroke="#d0733d" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(271.75 404.36) rotate(-141.6)" rx="34.8" ry="67.7" stroke="#d0733d" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(151.41 525.21) rotate(-135.8)" rx="33.3" ry="47.3" stroke="#d1743e" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(279.35 258.58) rotate(-22.3)" rx="34.6" ry="67.4" stroke="#d2753e" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(569.24 386.80) rotate(105.9)" rx="33.1" ry="47.0" stroke="#d3763f" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(406.16 332.40) rotate(96.9)" rx="34.4" ry="67.2" stroke="#d3773f" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(243.53 91.17) rotate(-12.5)" rx="32.9" ry="46.8" stroke="#d47840" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(281.63 411.88) rotate(-143.9)" rx="34.2" ry="66.9" stroke="#d57940" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(146.28 519.77) rotate(-130.8)" rx="32.7" ry="46.7" stroke="#d57a41" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(267.97 263.53) rotate(-24.7)" rx="33.9" ry="66.6" stroke="#d67a42" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(566.89 393.91) rotate(110.8)" rx="32.4" ry="46.5" stroke="#d77b42" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(407.39 320.06) rotate(94.5)" rx="33.7" ry="66.3" stroke="#d77c43" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(250.92 89.87) rotate(-7.5)" rx="32.2" ry="46.3" stroke="#d87d43" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(291.79 418.97) rotate(-146.3)" rx="33.4" ry="66.0" stroke="#d97e44" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(141.62 513.87) rotate(-125.9)" rx="31.9" ry="46.1" stroke="#da7f44" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(256.84 268.93) rotate(-27.0)" rx="33.1" ry="65.7" stroke="#da7f45" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(563.90 400.84) rotate(115.8)" rx="31.6" ry="46.0" stroke="#db8045" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(408.12 307.72) rotate(92.2)" rx="32.8" ry="65.4" stroke="#dc8146" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(258.46 89.21) rotate(-2.6)" rx="31.3" ry="45.9" stroke="#dc8246" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(302.19 425.61) rotate(-148.6)" rx="32.4" ry="65.1" stroke="#dd8347" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(137.43 507.53) rotate(-121.0)" rx="31.0" ry="45.7" stroke="#de8447" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(245.97 274.76) rotate(-29.4)" rx="32.0" ry="64.8" stroke="#de8448" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(560.30 407.55) rotate(120.6)" rx="30.6" ry="45.6" stroke="#df8548" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(408.33 295.41) rotate(89.8)" rx="31.6" ry="64.5" stroke="#e08649" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(266.11 89.18) rotate(2.2)" rx="30.3" ry="45.5" stroke="#e08749" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(312.82 431.80) rotate(-151.0)" rx="31.2" ry="64.1" stroke="#e1884a" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(133.76 500.79) rotate(-116.2)" rx="29.9" ry="45.4" stroke="#e2884a" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(235.41 281.01) rotate(-31.8)" rx="30.8" ry="63.8" stroke="#e2894b" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(556.09 414.03) rotate(125.3)" rx="29.6" ry="45.3" stroke="#e38a4b" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(408.03 283.17) rotate(87.4)" rx="30.4" ry="63.4" stroke="#e48b4c" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(273.85 89.80) rotate(6.9)" rx="29.2" ry="45.2" stroke="#e48c4c" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(323.62 437.50) rotate(-153.4)" rx="29.9" ry="63.1" stroke="#e58c4d" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(130.60 493.65) rotate(-111.6)" rx="28.8" ry="45.2" stroke="#e58d4d" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(225.19 287.65) rotate(-34.2)" rx="29.4" ry="62.7" stroke="#e68e4e" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(551.30 420.24) rotate(130.0)" rx="28.3" ry="45.1" stroke="#e78f4e" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(407.23 271.03) rotate(85.0)" rx="28.9" ry="62.4" stroke="#e78f4f" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(281.63 91.06) rotate(11.5)" rx="27.9" ry="45.1" stroke="#e8904f" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(334.59 442.70) rotate(-155.8)" rx="28.4" ry="62.0" stroke="#e99150" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(127.98 486.16) rotate(-107.0)" rx="27.4" ry="45.0" stroke="#e99250" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(215.32 294.66) rotate(-36.6)" rx="27.8" ry="61.7" stroke="#ea9251" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(545.94 426.15) rotate(134.4)" rx="27.0" ry="45.0" stroke="#ea9351" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(405.92 259.03) rotate(82.6)" rx="27.2" ry="61.3" stroke="#eb9451" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(289.44 92.96) rotate(15.9)" rx="26.5" ry="45.0" stroke="#eb9452" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(345.67 447.40) rotate(-158.2)" rx="26.7" ry="60.9" stroke="#ec9552" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(125.91 478.34) rotate(-102.6)" rx="25.9" ry="45.0" stroke="#ed9653" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(205.84 302.02) rotate(-39.1)" rx="26.1" ry="60.6" stroke="#ed9653" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(540.02 431.74) rotate(138.8)" rx="25.4" ry="45.0" stroke="#ee9754" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(404.12 247.21) rotate(80.1)" rx="25.4" ry="60.2" stroke="#ee9854" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(297.23 95.51) rotate(20.2)" rx="24.8" ry="45.0" stroke="#ef9854" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(356.84 451.58) rotate(-160.7)" rx="24.8" ry="59.8" stroke="#ef9955" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(124.41 470.23) rotate(-98.4)" rx="24.2" ry="45.1" stroke="#f09a55" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(196.78 309.71) rotate(-41.6)" rx="24.1" ry="59.4" stroke="#f09a56" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(533.56 436.98) rotate(143.0)" rx="23.6" ry="45.1" stroke="#f19b56" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(401.83 235.59) rotate(77.6)" rx="23.4" ry="59.1" stroke="#f19b56" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(304.98 98.69) rotate(24.4)" rx="23.0" ry="45.2" stroke="#f29c57" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(368.06 455.23) rotate(-163.2)" rx="22.7" ry="58.7" stroke="#f29d57" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(123.48 461.84) rotate(-94.3)" rx="22.4" ry="45.2" stroke="#f39d57" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(188.16 317.69) rotate(-44.1)" rx="22.0" ry="58.3" stroke="#f39e58" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(526.60 441.85) rotate(147.0)" rx="21.7" ry="45.3" stroke="#f49e58" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(399.07 224.21) rotate(75.1)" rx="21.3" ry="57.9" stroke="#f49f59" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(312.65 102.49) rotate(28.4)" rx="21.0" ry="45.4" stroke="#f59f59" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(379.29 458.35) rotate(-165.8)" rx="20.5" ry="57.5" stroke="#f5a059" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(123.13 453.22) rotate(-90.3)" rx="20.2" ry="45.5" stroke="#f5a059" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(180.00 325.95) rotate(-46.6)" rx="19.7" ry="57.2" stroke="#f6a15a" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(519.14 446.33) rotate(151.0)" rx="19.5" ry="45.6" stroke="#f6a15a" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(395.84 213.11) rotate(72.5)" rx="19.0" ry="56.8" stroke="#f7a25a" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(320.22 106.91) rotate(32.2)" rx="18.7" ry="45.7" stroke="#f7a25b" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(390.51 460.93) rotate(-168.4)" rx="18.1" ry="56.4" stroke="#f7a35b" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(123.38 444.39) rotate(-86.5)" rx="17.9" ry="45.9" stroke="#f8a35b" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(172.32 334.46) rotate(-49.2)" rx="17.3" ry="56.0" stroke="#f8a45c" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(511.22 450.39) rotate(154.7)" rx="17.1" ry="46.0" stroke="#f8a45c" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(392.17 202.31) rotate(69.9)" rx="16.5" ry="55.7" stroke="#f9a55c" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(327.64 111.94) rotate(36.0)" rx="16.2" ry="46.2" stroke="#f9a55c" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(401.67 462.96) rotate(-171.0)" rx="15.6" ry="55.3" stroke="#f9a55d" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(124.22 435.39) rotate(-82.8)" rx="15.3" ry="46.3" stroke="#faa65d" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(165.15 343.18) rotate(-51.9)" rx="14.7" ry="54.9" stroke="#faa65d" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(502.86 454.01) rotate(158.4)" rx="14.4" ry="46.5" stroke="#faa65d" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(388.06 191.86) rotate(67.2)" rx="13.8" ry="54.5" stroke="#fba75e" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(334.90 117.57) rotate(39.6)" rx="13.5" ry="46.7" stroke="#fba75e" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(412.75 464.44) rotate(-173.7)" rx="12.9" ry="54.2" stroke="#fba75e" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(125.66 426.25) rotate(-79.3)" rx="12.6" ry="46.9" stroke="#fba85e" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(158.50 352.09) rotate(-54.6)" rx="11.9" ry="53.8" stroke="#fca85e" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(494.09 457.18) rotate(161.9)" rx="11.6" ry="47.1" stroke="#fca85e" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(383.53 181.77) rotate(64.5)" rx="11.0" ry="53.5" stroke="#fca95f" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(341.96 123.77) rotate(43.0)" rx="10.7" ry="47.3" stroke="#fca95f" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(423.70 465.39) rotate(-176.5)" rx="10.0" ry="53.1" stroke="#fda95f" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(127.71 417.01) rotate(-75.8)" rx="9.7" ry="47.5" stroke="#fda95f" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(152.39 361.15) rotate(-57.4)" rx="9.0" ry="52.8" stroke="#fdaa5f" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(484.94 459.87) rotate(165.3)" rx="8.7" ry="47.7" stroke="#fdaa5f" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(378.61 172.08) rotate(61.6)" rx="8.0" ry="52.4" stroke="#fdaa60" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(348.79 130.54) rotate(46.4)" rx="7.6" ry="48.0" stroke="#fdaa60" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(434.50 465.79) rotate(-179.3)" rx="7.0" ry="52.1" stroke="#feaa60" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(130.35 407.69) rotate(-72.5)" rx="6.6" ry="48.2" stroke="#feab60" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(146.83 370.34) rotate(-60.3)" rx="6.0" ry="51.7" stroke="#feab60" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(475.43 462.08) rotate(168.6)" rx="5.6" ry="48.5" stroke="#feab60" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(373.31 162.82) rotate(58.8)" rx="5.0" ry="51.4" stroke="#feab60" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(355.37 137.84) rotate(49.6)" rx="4.5" ry="48.7" stroke="#feab60" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(445.11 465.65) rotate(177.8)" rx="4.0" ry="51.1" stroke="#feab60" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(133.59 398.33) rotate(-69.3)" rx="3.4" ry="49.0" stroke="#feab60" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(141.84 379.62) rotate(-63.2)" rx="2.9" ry="50.8" stroke="#feab60" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(465.60 463.79) rotate(171.7)" rx="2.4" ry="49.3" stroke="#feab60" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(367.65 154.01) rotate(55.8)" rx="1.9" ry="50.5" stroke="#feab60" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(361.66 145.68) rotate(52.8)" rx="1.3" ry="49.6" stroke="#feab60" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(455.48 464.98) rotate(174.8)" rx="1.0" ry="50.1" stroke="#feab60" stroke-width="1.6" fill="#171310" fill-opacity=".18"/><ellipse transform="translate(137.42 388.96) rotate(-66.2)" rx="1.0" ry="49.8" stroke="#feab60" stroke-width="1.6" fill="#171310" fill-opacity=".18"/></g></svg></div>
+<figcaption><span>FIG 01 &nbsp; / &nbsp; Memory loop</span><button id="pauseArt" type="button">Pause motion</button></figcaption></figure>
+</div>
+<div class="nx-list"><a href="#datasets"><small>01</small><b>Import events</b><span>↗</span></a><a href="#cases"><small>02</small><b>Review cases</b><span>↗</span></a><a href="#graph"><small>03</small><b>Explore the graph</b><span>↗</span></a></div>
+</div>
+<div class="si" id="v-signin"><form class="panel glass" id="lf">
+ <div class="logo">NORVEX</div><h1>Sign in</h1><p class="sub">Open your investigation workspace.</p>
+ <div><label for="u">Username</label><input id="u" value="demo" readonly autocomplete="off"></div>
+ <div><label for="p">Password</label><input id="p" type="password" value="demo" readonly autocomplete="off"></div>
+ <button class="btn go" id="lb">Sign in</button><div class="alert" id="le" hidden></div>
+ <p class="tiny" style="margin:0">Use the prefilled demo account. <a href="#home" style="text-decoration:underline">Back to home</a></p></form></div>
+
+<!-- =============== APP =============== -->
+<div class="app">
+<aside class="side glass"><div class="logo">NORVEX</div><div class="tag">Investigative memory</div>
+ <a href="#overview">Overview</a><a href="#datasets">Dataset Manager</a><a href="#cases">Case Explorer</a><a href="#memory">Memory Search</a><a href="#graph">Knowledge Graph</a><a href="#investigate">Investigation</a><a href="#audit">Audit History</a>
+ <div class="stat"><span class="dot" data-health-dot></span><span data-health-text>Checking services</span><br><button class="lnk" id="so" style="padding:8px 0 0">Sign out</button></div></aside>
+<main>
+ <div class="bar"><span class="pill s" id="mockpill" hidden>Mock mode</span><span class="pill"><span class="dot" data-health-dot></span><span data-health-conn>Checking</span> <button class="btn sm" id="rf" style="margin-left:8px">Refresh</button></span></div>
+ <div class="alert" id="err" hidden role="alert"></div>
+
+ <section class="view" id="v-overview"><div><h1>Overview</h1><p class="sub">Everything Norvex remembers about your environment, shown with example records.</p></div>
+  <div class="stats glass"><div><small>Audit events</small><strong data-stat="audit_events">—</strong></div><div><small>Investigation cases</small><strong data-stat="cases">—</strong></div><div><small>Entities</small><strong data-stat="entities">—</strong></div><div><small>Relationships</small><strong data-stat="relationships">—</strong></div><div><small>Evidence</small><strong data-stat="evidence">—</strong></div><div><small>Analyst verdicts</small><strong data-stat="analyst_verdicts">—</strong></div></div>
+  <div class="grid2"><div class="panel glass"><h2 class="h">Memory lifecycle</h2><p class="sub">How events become reusable knowledge.</p><ol class="life"><li><i class="mono">01</i>Ingest raw security events</li><li><i class="mono">02</i>Preserve immutable audit records</li><li><i class="mono">03</i>Extract and normalize entities</li><li><i class="mono">04</i>Consolidate semantic and graph memory</li><li><i class="mono">05</i>Retrieve context for investigation</li><li><i class="mono">06</i>Record analyst feedback</li></ol></div>
+  <div class="panel glass kv"><h2 class="h">Data integrity</h2><p class="sub">Sample records for this preview.</p><div class="r"><span>Real imported events</span><b data-stat="real_events">—</b></div><div class="r"><span>Synthetic events</span><b data-stat="synthetic_events">—</b></div><div class="r"><span>Memory records</span><b data-stat="memories">—</b></div><div class="r"><span>Backend</span><b data-health-label>Checking</b></div><p class="tiny">Statistics are queried from the database. Graph and vector services are checked independently.</p></div></div></section>
+
+ <section class="view" id="v-datasets"><div><h1>Dataset Manager</h1><p class="sub">CSV upload is parsed by the backend and stored with source provenance.</p></div>
+  <div class="panel glass"><h2 class="h">Import security events</h2><div class="drop"><b style="font-weight:500;font-size:20px">Choose a CSV dataset</b><span class="sub">Demo uploads are disabled. The local app accepts 8 MiB and 5,000 rows per request. Larger datasets use the batch generator or importer.</span><input type="file" accept=".csv" id="f" disabled style="max-width:420px"><span id="fn" class="mono"></span><button class="btn go" id="imp" disabled>Validate and import CSV</button></div>
+  <div class="msg" id="im" hidden></div><p class="tiny">CSV columns are kept in the raw record. Known IP, host, user, domain, hash and port fields are extracted where present. Missing fields stay unknown.</p></div></section>
+
+ <section class="view" id="v-cases"><div><h1>Case Explorer</h1><p class="sub">Search and review saved investigation cases. Analyst verdicts are stored as separate feedback records.</p></div>
+  <div class="panel glass"><div class="tools"><div><label for="cq">Search cases</label><input id="cq" placeholder="UUID, title, description, severity"></div><div><label for="cv">Verdict</label><select id="cv"><option value="">All verdicts</option><option>benign</option><option>suspicious</option><option>malicious</option><option>inconclusive</option></select></div><div><label for="cs">Status</label><input id="cs" placeholder="Any status"></div><div><label for="cl">Rows per page</label><select id="cl"><option>25</option><option>50</option><option>100</option></select></div></div>
+  <div class="row" style="margin:14px 0 4px"><span id="cc" class="sub" style="margin:0">Loading cases…</span><button class="btn sm" id="cr">Refresh</button></div><div class="msg" id="cm" hidden></div><div id="clist"></div>
+  <div class="pg"><span class="sub" style="margin:0" id="cpg"></span><span><button class="btn sm" id="cp">Previous</button> <button class="btn sm" id="cn2">Next</button></span></div></div></section>
+
+ <section class="view" id="v-memory"><div><h1>Memory Search</h1><p class="sub">Retrieve stored memory with exact indicators and semantic similarity.</p></div>
+  <div class="panel glass"><div class="sr"><input id="mq" value="suspicious network traffic" aria-label="Search memory" placeholder="Enter an IP address, port or search phrase"><button class="btn go" id="ms">Search Memory</button><button class="btn" id="con">Consolidate</button></div><div class="msg" id="cn" hidden></div><div id="mr"></div></div></section>
+
+ <section class="view" id="v-graph"><div><h1>Knowledge Graph</h1><p class="sub">Entities and relationships returned by an investigation. Norvex never invents edges to make the graph look connected.</p></div><div id="gp"></div></section>
+
+ <section class="view" id="v-investigate"><div><h1>Investigation</h1><p class="sub">Semantic case retrieval plus exact-indicator graph expansion.</p></div>
+  <div class="panel glass"><label for="iq">Describe what you are investigating</label><textarea id="iq" rows="3">Investigate suspicious network traffic involving 192.0.2.45</textarea>
+  <div class="row" style="margin-top:12px"><span class="tiny" style="margin:0">Historical similarity is not proof of malicious activity.</span><button class="btn go" id="run">Run investigation</button></div></div><div id="ir"></div></section>
+
+ <section class="view" id="v-audit"><div><h1>Audit History</h1><p class="sub">Append-only record of ingested events and analyst decisions.</p></div><div id="ar"></div></section>
+</main></div>
+<nav class="tabs glass" aria-label="Sections"><a href="#overview"><i></i>Overview</a><a href="#datasets"><i></i>Data</a><a href="#cases"><i></i>Cases</a><a href="#memory"><i></i>Memory</a><a href="#graph"><i></i>Graph</a><a href="#investigate"><i></i>Investigate</a><a href="#audit"><i></i>Audit</a><a class="return-home" href="#home"><i></i>Home</a></nav>
+
+<script>var token='mock-token';
+var sessionOk=false,lastReport=null,curRoute='';
+var $=function(s){return document.querySelector(s)},$$=function(s){return[].slice.call(document.querySelectorAll(s))};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function num(v){return v==null||v===''||isNaN(Number(v))?'—':Number(v).toLocaleString()}
+function fdate(s){if(!s)return'Not recorded';var d=new Date(s);return isNaN(d.getTime())?String(s):d.toLocaleString()}
+function jsonInit(body){return{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}}
+
+/* ---------- network + error adapters ---------- */
+function request(path,init){return mock(path,init||{})}
+var api={
+ stats:()=>mock('/stats'),me:()=>mock('/auth/me'),health:()=>mock('/health'),login:()=>mock('/auth/login'),
+ ingestCsv:()=>mock('/ingest/csv'),
+ cases:function(p){return request('/cases?'+new URLSearchParams(p))},
+ saveVerdict:function(id,verdict,reason){return request('/cases/'+encodeURIComponent(id)+'/verdict',jsonInit({verdict:verdict,reason:reason}))},
+ memorySearch:function(q){return request('/memory/search?q='+encodeURIComponent(q))},
+ consolidate:function(){return request('/memory/consolidate?limit=200',{method:'POST'})},
+ investigate:function(query){return request('/investigate',jsonInit({query:query,top_k:10,max_hops:2}))},
+ audit:function(){return request('/audit?limit=100')}};
+
+
+var M={stats:{audit_events:12480,cases:312,entities:2906,relationships:5118,evidence:9771,memories:312,analyst_verdicts:148,real_events:12000,synthetic_events:480},
+ cases:[{case_uuid:'3f9c1e72-4a10-4c0e-9b7d-a1d7c20f6e11',title:'Outbound beaconing from edge firewall',status:'open',severity:'high',verdict:'suspicious',created_at:'2026-11-02T09:14:00Z',synthetic:false,description:'{"source_ip":"192.0.2.45","destination_port":443,"summary":"Repeated outbound connections to one external host at fixed intervals."}'},
+ {case_uuid:'a20e91b4-77d2-41a8-8c3f-55c9be0912aa',title:'Scheduled backup traffic flagged',status:'closed',severity:'low',verdict:'benign',created_at:'2026-11-03T22:40:00Z',synthetic:false,description:'Large nightly transfer from the backup service account.'},
+ {case_uuid:'c7d4408f-1b6e-4f02-a9d5-92be3310ac4d',title:'Credential stuffing against VPN',status:'open',severity:'high',verdict:'malicious',created_at:'2026-11-05T01:05:00Z',synthetic:true,description:'Many failed logins from rotating IPs, one success after.'},
+ {case_uuid:'5b8a63d0-93c7-4e11-bb02-0e41f7a8d6c3',title:'Unusual DNS volume from workstation',status:'review',severity:'medium',verdict:null,created_at:'2026-11-06T13:30:00Z',synthetic:false,description:'Spike in DNS queries to newly seen domains.'}],
+ mem:{query:'sample',mode:'hybrid',filters:{exact_terms:['sample']},results:[{memory_uuid:'7c1e44a2-0b5d-4f61-8a90-b402d1c3e7f5',case_uuid:'3f9c1e72-4a10-4c0e-9b7d-a1d7c20f6e11',source_references:['6c541f0e-f18a-5937-bb0b-2215c80b6ddb'],memory_type:'case_summary',match_type:'exact',score:0,verification_status:'unverified',confidence:0,content:'Investigation sample. {"indicator":"192.0.2.45"}'},{memory_uuid:'e91d02bc-6a37-4d8e-95f1-33a8c7b2d014',case_uuid:'a20e91b4-77d2-41a8-8c3f-55c9be0912aa',source_references:[],memory_type:'analyst_note',match_type:'semantic',score:0.781,verification_status:'verified',confidence:0.9,content:'Fixed-interval outbound traffic matched earlier beaconing review.'}]},
+ inv:{assessment:'Needs analyst verification',summary:'MOCK: sample investigation, not from the backend.',matched_indicators:['192.0.2.45'],unmatched_indicators:['update-cdn.example'],retrieval:{vector_results:1,graph_hops_requested:2,graph_limit:200},
+  historical_cases:[{case_uuid:'3f9c1e72-4a10-4c0e-9b7d-a1d7c20f6e11',title:'Outbound beaconing from edge firewall',severity:'high',verdict:'suspicious',score:1,match_type:'exact',description:'Repeated outbound connections to one external host at fixed intervals.'},{case_uuid:'a20e91b4-77d2-41a8-8c3f-55c9be0912aa',title:'Scheduled backup traffic flagged',severity:'low',verdict:'benign',score:0.812,match_type:'semantic',description:'Large nightly transfer.'}],
+  graph:{nodes:[{id:'a',type:'ip',value:'192.0.2.45',historical_match:true},{id:'c',type:'host',value:'fw-edge-02',historical_match:true},{id:'e',type:'user',value:'svc-backup',historical_match:true},{id:'f',type:'domain',value:'update-cdn.example',historical_match:false}],
+  edges:[{source:'a',target:'c',type:'CONNECTED_TO',origin:'direct_observation',evidence_event_uuid:'6c541f0e-f18a-5937-bb0b-2215c80b6ddb'},{source:'c',target:'e',type:'OBSERVED_IN',origin:'observed_event_context',evidence_event_uuid:'41948b6d-ca60-587e-9600-62e00162c5a0'}]}},
+ audit:{items:[{event_uuid:'1',event_type:'firewall_connection',occurred_at:'2026-11-02T09:00:00Z',ingested_at:'2026-11-02T09:14:00Z',synthetic:false,source_dataset:'fw-export-nov.csv',record_sha256:'9b1e4c7a02d8f3a1c56e0b4d',actor:'admin'},{event_uuid:'3',event_type:'auth_failure',occurred_at:null,ingested_at:'2026-11-05T01:05:00Z',synthetic:true,source_dataset:'generator-batch-02',record_sha256:'e40b6d13a98c52071f3b8a60',actor:'admin'}],
+  verdicts:[{verdict_uuid:'v1',verdict:'suspicious',analyst:'admin',reason:'Repeated outbound connections at fixed intervals',case_uuid:'3f9c1e72-4a10-4c0e-9b7d-a1d7c20f6e11',created_at:'2026-11-04T10:00:00Z'}]}};
+function mock(path,init){var u=path.split('?'),p=u[0],q=new URLSearchParams(u[1]||''),d;
+ if(p==='/health')d={api:'ok',postgres:'ok',neo4j:'ok',ready:true};else if(p==='/auth/login')d={access_token:'mock-token',token_type:'bearer'};else if(p==='/auth/me')d={username:'mock',role:'admin'};
+ else if(p==='/stats')d=M.stats;else if(p==='/ingest/csv')d={ingested:0,duplicates_skipped:0,cases_touched:0,evidence_created:0,memory_records_created:0,synthetic_records:0,message:'MOCK MODE: nothing was imported.'};
+ else if(p==='/cases'){var s=(q.get('q')||'').toLowerCase(),v=q.get('verdict'),st=(q.get('status')||'').toLowerCase();var r=M.cases.filter(function(c){return(!v||c.verdict===v)&&(!st||c.status.indexOf(st)>-1)&&(!s||JSON.stringify(c).toLowerCase().indexOf(s)>-1)});d={items:r,total:r.length,limit:25,offset:0}}
+ else if(/^\/cases\/.+\/verdict$/.test(p))d={saved:true,case_uuid:'mock',verdict:JSON.parse(init.body).verdict,note:'MOCK MODE: nothing was saved.'};
+ else if(p==='/memory/search')d=M.mem;else if(p==='/memory/consolidate')d={processed:0,remaining:0,message:'MOCK MODE: nothing was consolidated.'};
+ else if(p==='/investigate')d=M.inv;else if(p==='/audit')d=M.audit;
+ return new Promise(function(ok,no){setTimeout(function(){d?ok(d):no(new Error('No mock for '+p))},250)})}
+
+/* ---------- helpers ---------- */
+function showErr(m){var e=$('#err');e.hidden=!m;e.textContent=m||''}
+function msg(id,t,warn){var e=$(id);e.hidden=!t;e.className='msg'+(warn?' w':'');e.textContent=t||''}
+function loginMsg(t){var e=$('#le');e.hidden=!t;e.textContent=t||''}
+function clearSession(){token='';sessionOk=false;lastReport=null;
+ ['#clist','#mr','#ir','#ar','#gp'].forEach(function(s){$(s).innerHTML=''});['#im','#cm','#cn'].forEach(function(s){msg(s,'')});showErr('')}
+function expire(m){clearSession();loginMsg(m||'Your session has expired. Please sign in again.');if(location.hash==='#signin')route();else location.hash='signin'}
+async function guard(btn,label,fn){var t=btn.textContent;btn.disabled=true;if(label)btn.textContent=label;showErr('');
+ try{return await fn()}catch(e){if(e.status===401){expire();return null}showErr(e.message);return null}finally{btn.disabled=false;btn.textContent=t}}
+async function ensureSession(){if(sessionOk)return true;
+ try{await api.me();sessionOk=true;return true}catch(e){if(e.status===401||e.status===403)expire();else showErr(e.message);return false}}
+function preview(v){var raw=typeof v==='string'?v:JSON.stringify(v==null?'No data':v,null,2),p=null;
+ if(v&&typeof v==='object')p=v;else if(typeof v==='string'){var i=v.indexOf('{');if(i>=0)try{p=JSON.parse(v.slice(i))}catch(e){}}
+ var en=p&&typeof p==='object'&&!Array.isArray(p)?Object.entries(p).slice(0,8):[];
+ var lab=function(k){return k.replace(/_/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase()})};
+ return(en.length?'<div class="fields">'+en.map(function(e){var x=e[1];return'<div><small>'+esc(lab(e[0]))+'</small>'+esc(x==null||x===''?'Not available':typeof x==='object'?JSON.stringify(x):x)+'</div>'}).join('')+'</div>':'<p class="sub" style="margin:0">'+esc(raw)+'</p>')+'<details><summary>View original stored data</summary><pre>'+esc(p?JSON.stringify(p,null,2):raw)+'</pre></details>'}
+function vtag(v){return'<span class="tg'+(v==='malicious'?' b':v==='suspicious'||v==='inconclusive'?' s':'')+'">'+esc(v||'No verdict')+'</span>'}
+function idList(label,ids){ids=ids||[];return ids.length?'<details><summary>'+esc(label)+' ('+ids.length+')</summary><pre>'+esc(ids.join('\n'))+'</pre></details>':''}
+
+/* ---------- health + stats ---------- */
+function showHealth(h,fail){var ok=!!(h&&h.ready),det=h?'API '+h.api+' · Postgres '+h.postgres+' · Neo4j '+h.neo4j:(fail||'Backend unreachable');
+ $$('[data-health-dot]').forEach(function(d){d.classList.toggle('ok',ok)});
+ $$('[data-health-text]').forEach(function(d){d.textContent=ok?'All systems operational':det});
+ $$('[data-health-conn]').forEach(function(d){d.textContent=ok?'Connected':(h?'Degraded':'Unreachable');d.title=det});
+ $$('[data-health-label]').forEach(function(d){d.textContent=ok?'Healthy':(h?'Degraded':'Unreachable');d.title=det;d.style.color=ok?'var(--acc)':'var(--warn)'})}
+async function refresh(){var h=null,f='';
+ try{h=await api.health()}catch(e){f=e.message}
+ showHealth(h,f);
+ if(token&&sessionOk){try{var s=await api.stats();$$('[data-stat]').forEach(function(el){el.textContent=num(s[el.dataset.stat])});showErr('')}
+  catch(e){if(e.status===401){expire();return}showErr(e.message);$$('[data-stat]').forEach(function(el){el.textContent='—'})}}}
+$('#rf').addEventListener('click',function(){var id=curRoute;refresh();if(loaders[id]&&id!=='overview')loaders[id]()});
+
+/* ---------- auth ---------- */
+$('#lf').addEventListener('submit',function(e){e.preventDefault();
+ guard($('#lb'),'Signing in…',async function(){loginMsg('');
+  try{var d=await api.login($('#u').value,$('#p').value);token=d.access_token;sessionOk=false;$('#p').value='';location.hash='overview'}
+  catch(x){loginMsg(x.message)}})});
+$('#so').addEventListener('click',function(){clearSession();loginMsg('');location.hash='home'});
+
+/* ---------- datasets ---------- */
+var file=null;
+$('#f').addEventListener('change',function(e){file=e.target.files[0]||null;$('#fn').textContent=file?file.name+' · '+(file.size/1048576).toFixed(2)+' MiB':'';$('#imp').disabled=!file;msg('#im','')});
+function n0(v){return v==null?'n/a':num(v)}
+$('#imp').addEventListener('click',function(){if(!file)return;
+ if(!/\.csv$/i.test(file.name)){msg('#im','Only .csv files are supported.',1);return}
+ if(file.size>8*1048576){msg('#im','This file is larger than the 8 MiB limit.',1);return}
+ guard(this,'Importing…',async function(){var r=await api.ingestCsv(file);
+  msg('#im','Demo only. No data was saved. Imported '+n0(r.ingested)+' new rows. Skipped '+n0(r.duplicates_skipped)+' duplicates. Cases touched: '+n0(r.cases_touched)+'. Evidence created: '+n0(r.evidence_created)+'. Memory records created: '+n0(r.memory_records_created)+'. Synthetic rows: '+n0(r.synthetic_records)+'. '+(r.message||''));
+  await refresh()})});
+
+/* ---------- cases ---------- */
+var cs={offset:0,total:0};
+async function loadCases(){
+ var lim=Number($('#cl').value);$('#cc').textContent='Loading cases…';
+ var d=await guard($('#cr'),null,function(){return api.cases({q:$('#cq').value,verdict:$('#cv').value,status:$('#cs').value,limit:lim,offset:cs.offset})});
+ if(!d){$('#cc').textContent='Cases could not be loaded.';return}
+ cs.total=Number(d.total||0);var items=d.items||[];
+ $('#cc').textContent=num(cs.total)+' matching cases';
+ $('#clist').innerHTML=items.length?items.map(function(c){return'<div class="item"><div class="head"><b>'+esc(c.title||'Untitled case')+'</b><span>'+esc((c.status||'Unknown status')+' · '+(c.severity||'Unknown severity')+' · '+(c.verdict||'No verdict')+' · '+fdate(c.created_at))+'</span></div>'+(c.synthetic?'<div><span class="tg s">Synthetic case</span></div>':'')+preview(c.description||'No description available.')+'<div class="uu">Case UUID <code>'+esc(c.case_uuid)+'</code><button class="btn sm cpy" data-id="'+esc(c.case_uuid)+'">Copy ID</button></div><div class="vf"><select aria-label="Verdict"><option value="" selected disabled>Select verdict</option><option>benign</option><option>suspicious</option><option>malicious</option><option>inconclusive</option></select><input placeholder="Reason for analyst decision (at least 3 characters)" aria-label="Reason"><button class="btn sm sv" data-id="'+esc(c.case_uuid)+'">Save verdict</button></div></div>'}).join(''):'<div class="item"><b style="font-weight:500">No matching cases found.</b><span class="sub">Try changing your search or filters.</span></div>';
+ var pages=Math.max(1,Math.ceil(cs.total/lim));$('#cpg').textContent=cs.total?'Page '+(Math.floor(cs.offset/lim)+1)+' of '+pages:'';
+ $('#cp').disabled=cs.offset===0;$('#cn2').disabled=cs.offset+lim>=cs.total}
+['cq','cv','cs','cl'].forEach(function(i){$('#'+i).addEventListener('input',function(){cs.offset=0;loadCases()})});
+$('#cr').addEventListener('click',loadCases);
+$('#cp').addEventListener('click',function(){cs.offset=Math.max(0,cs.offset-Number($('#cl').value));loadCases()});
+$('#cn2').addEventListener('click',function(){cs.offset+=Number($('#cl').value);loadCases()});
+$('#clist').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+ if(b.classList.contains('cpy')){try{navigator.clipboard.writeText(b.dataset.id)}catch(x){}b.textContent='Copied'}
+ if(b.classList.contains('sv')){var box=b.parentNode,v=box.querySelector('select').value,inp=box.querySelector('input'),reason=inp.value.trim();
+  if(!v){msg('#cm','Choose a verdict before saving. Verdicts are never applied automatically.',1);return}
+  if(reason.length<3){msg('#cm','Enter a reason of at least 3 characters.',1);inp.focus();return}
+  guard(b,'Saving…',async function(){var r=await api.saveVerdict(b.dataset.id,v,reason);msg('#cm','Demo only. Verdict changes are not stored.');await loadCases();await refresh()})}});
+
+/* ---------- memory ---------- */
+function modeLabel(m){return m==='hybrid'?'Hybrid (exact indicators + semantic)':m==='keyword_fallback'?'Keyword fallback (semantic search unavailable)':String(m||'Unknown')}
+function memSearch(){var q=$('#mq').value.trim();if(!q){msg('#cn','Enter an IP address, port or search phrase.',1);return}msg('#cn','');
+ guard($('#ms'),'Searching…',async function(){var d=await api.memorySearch(q),r=d.results||[],terms=(d.filters&&d.filters.exact_terms)||[];
+ $('#mr').innerHTML='<div class="cols3" style="margin:18px 0"><div class="panel glass" style="padding:14px 18px"><small class="sub">Search mode</small><br><b style="font-weight:500">'+esc(modeLabel(d.mode))+'</b></div><div class="panel glass" style="padding:14px 18px"><small class="sub">Retrieved records</small><br><b style="font-weight:500">'+r.length+'</b></div>'+(terms.length?'<div class="panel glass" style="padding:14px 18px"><small class="sub">Indicator terms used</small><br><b class="mono" style="font-weight:500;overflow-wrap:anywhere">'+esc(terms.join(', '))+'</b></div>':'')+'</div>'+
+ (r.length?r.map(function(m){var ex=m.match_type==='exact',sem=m.match_type==='semantic',ver=m.verification_status==='verified'&&m.confidence!=null;
+  return'<div class="item"><div class="head"><b>'+esc(String(m.memory_type||'Memory').replace(/_/g,' '))+'</b><span class="tg'+(ex?'':' s')+'">'+(ex?'Indicator text match':sem?'Semantic retrieval match':esc(m.match_type||'Match type unknown'))+'</span></div><div class="fields">'+(sem?'<div><small>Retrieval similarity</small>'+Number(m.score).toFixed(3)+'</div>':'')+'<div><small>Verification</small>'+esc(m.verification_status||'Unknown')+'</div><div><small>Confidence</small>'+(ver?Number(m.confidence).toFixed(2):'Not assessed')+'</div></div>'+preview(m.content)+
+  '<div class="uu">Memory <code>'+esc(m.memory_uuid)+'</code></div><div class="uu">Case '+(m.case_uuid?'<code>'+esc(m.case_uuid)+'</code>':'<span>not provided by this backend version</span>')+'</div>'+(Array.isArray(m.source_references)?(m.source_references.length?idList('Source event IDs',m.source_references):'<div class="uu">Source events: none recorded</div>'):'<div class="uu">Source events: not provided by this backend version</div>')+'</div>'}).join(''):'<p class="sub">No matching memory records found.</p>')+
+ '<p class="tiny">Similarity shows how closely the search text matches stored memory. It is not a probability of malicious activity or a threat-confidence score. Indicator text matching is a text search, so short values such as ports can match unrelated text.</p>'})}
+$('#ms').addEventListener('click',memSearch);$('#mq').addEventListener('keydown',function(e){if(e.key==='Enter')memSearch()});
+$('#con').addEventListener('click',function(){guard(this,'Consolidating…',async function(){var r=await api.consolidate();msg('#cn','Processed '+n0(r.processed)+'; remaining '+n0(r.remaining)+'. '+(r.message||''))})});
+
+/* ---------- graph (shared by Investigation and Knowledge Graph) ---------- */
+
+function drawGraph(sid,did,gr){
+ var el=$('#'+sid),de=$('#'+did),sel=null,CAP=60;
+ var all=gr.nodes||[],allE=gr.edges||[];
+ var ns=all.slice(0,CAP),ids={};
+
+ ns.forEach(function(n){ids[String(n.id)]=1});
+
+ var es=allE.filter(function(e){
+  return ids[String(e.source)]&&ids[String(e.target)];
+ });
+ var omitted=allE.length-es.length;
+ var capped=all.length>ns.length;
+ var warn=capped||omitted>0;
+
+ var note=(capped?
+  'Showing the first '+ns.length+' of '+all.length+' nodes. ':
+  'Showing all '+all.length+' nodes. ')+
+  (omitted?
+  omitted+' of '+allE.length+' edges omitted because an endpoint is not displayed.':
+  'Showing all available connections.');
+
+ var noteHtml='<p class="tiny" style="color:'+
+  (warn?'var(--warn)':'var(--mute)')+'">'+esc(note)+'</p>';
+
+ var W=2200,H=2200;
+ var cx=W/2,cy=H/2;
+ var pos={};
+ var degree={};
+
+ ns.forEach(function(n){
+  degree[String(n.id)]=0;
+ });
+
+ // Count actual connections for each entity
+ es.forEach(function(e){
+  degree[String(e.source)]++;
+  degree[String(e.target)]++;
+ });
+
+ // Select the most-connected entity as the central hub.
+ // Prefer an IP address when connection counts are equal.
+ var hub=ns.slice().sort(function(a,b){
+  var diff=degree[String(b.id)]-degree[String(a.id)];
+  if(diff!==0)return diff;
+
+  var aip=String(a.type||'').toLowerCase()==='ip'||
+   /^\d{1,3}(\.\d{1,3}){3}$/.test(String(a.value||''));
+  var bip=String(b.type||'').toLowerCase()==='ip'||
+   /^\d{1,3}(\.\d{1,3}){3}$/.test(String(b.value||''));
+
+  return Number(bip)-Number(aip);
+ })[0];
+
+ if(!hub){
+  el.innerHTML='<p class="sub">No graph entities available.</p>';
+  return;
+ }
+
+ var hubId=String(hub.id);
+
+ // Keep the hub in the centre.
+ pos[hubId]={x:cx,y:cy};
+
+ // Arrange all remaining entities in concentric rings.
+ var remaining=ns.filter(function(n){
+  return String(n.id)!==hubId;
+ });
+
+ // Put highly connected entities closer to the centre.
+ remaining.sort(function(a,b){
+  return degree[String(b.id)]-degree[String(a.id)];
+ });
+
+ var rings=[
+ {radius:280,capacity:8},
+ {radius:520,capacity:16},
+ {radius:760,capacity:24},
+ {radius:980,capacity:32}
+ ];
+
+ var cursor=0;
+
+ rings.forEach(function(ring,ringIndex){
+  var count=Math.min(
+   ring.capacity,
+   remaining.length-cursor
+  );
+
+  if(count<=0)return;
+
+  for(var i=0;i<count;i++){
+   var n=remaining[cursor+i];
+
+   // Distribute nodes evenly around the ring.
+   var angle=-Math.PI/2+
+    (2*Math.PI*i/count)+
+    (ringIndex%2)*Math.PI/count;
+
+   pos[String(n.id)]={
+    x:cx+Math.cos(angle)*ring.radius,
+    y:cy+Math.sin(angle)*ring.radius
+   };
+  }
+
+  cursor+=count;
+ });
+
+ function lbl(e){
+  return e.type||e.label||e.relationship||'';
+ }
+
+ function near(a,b){
+  return a===b||es.some(function(e){
+   return(
+    (String(e.source)===String(a)&&String(e.target)===String(b))||
+    (String(e.target)===String(a)&&String(e.source)===String(b))
+   );
+  });
+ }
+
+ function paint(){
+  var s='<svg viewBox="0 0 '+W+' '+H+
+   '" role="img" aria-label="Radial entity relationship graph">';
+
+  // Draw actual relationships without cluttering the graph
+  es.forEach(function(e){
+   var a=pos[String(e.source)];
+   var b=pos[String(e.target)];
+
+   if(!a||!b)return;
+
+   var connected=sel!==null&&
+    (String(sel)===String(e.source)||
+     String(sel)===String(e.target));
+
+   var dim=sel!==null&&!connected;
+
+   s+='<g class="'+(dim?'dim':'')+'">'+
+    '<line x1="'+a.x+'" y1="'+a.y+
+    '" x2="'+b.x+'" y2="'+b.y+'" '+
+    'style="'+(connected?
+     'stroke:var(--acc);stroke-width:2.5;':
+     '')+'"/>'+
+    '</g>';
+  });
+
+  // Draw all entity nodes
+  ns.forEach(function(n){
+   var id=String(n.id);
+   var p=pos[id];
+   if(!p)return;
+
+   var isHub=id===hubId;
+   var isSelected=String(sel)===id;
+   var connected=sel===null||near(String(sel),id);
+   var v=String(n.value||n.id);
+   var cls=(n.historical_match?'':'n')+
+    (isSelected?' sel':'');
+   var radius=isHub?26:20;
+   var labelVisible=isHub||isSelected;
+   var shortLabel=v.length>28?v.slice(0,25)+'…':v;
+
+   s+='<g class="'+(connected?'':'dim')+'">'+
+    '<circle data-id="'+esc(id)+'" tabindex="0" '+
+    'role="button" aria-label="'+esc(v)+'" '+
+    'class="'+cls+'" cx="'+p.x+'" cy="'+p.y+
+    '" r="'+radius+'">'+
+    '<title>'+esc(v)+' ('+esc(n.type||'entity')+')</title>'+
+    '</circle>'+
+    (labelVisible?
+     '<text x="'+p.x+'" y="'+(p.y+(isHub?-38:36))+
+     '" text-anchor="middle" '+
+     'style="font-size:'+(isHub?'15':'13')+
+     'px;font-weight:'+(isHub?'600':'500')+
+     ';paint-order:stroke;stroke:rgba(0,0,0,.85);stroke-width:4px;stroke-linejoin:round">'+
+     esc(shortLabel)+
+     '</text>':'')+
+    '</g>';
+  });
+
+  // Central hub label
+  s+='<text x="'+cx+'" y="'+(cy+48)+
+   '" text-anchor="middle" class="ty">'+
+   'INVESTIGATED ENTITY</text>';
+
+  s+='</svg>';
+
+  if(matchMedia('(max-width:820px)').matches){
+   var count=ns.length, loc={}, side=320, high=count>6?Math.ceil(count/3)*99+18:308;
+   ns.forEach(function(n,i){
+    var t=2*Math.PI*i/count-Math.PI/2;
+    loc[n.id]=count>6?[54+106*(i%3),44+99*Math.floor(i/3)]:
+      count===1?[160,142]:[160+100*Math.cos(t),141+100*Math.sin(t)];
+   });
+   s='<svg class="compactGraph" viewBox="0 0 320 '+high+'" aria-label="Connected entities">';
+   es.forEach(function(e){
+    var a=loc[e.source],b=loc[e.target];
+    s+='<path stroke="#e5a17f" stroke-width="1.6" d="M'+a.join(' ')+' L'+b.join(' ')+'"/>';
+   });
+   ns.forEach(function(n){
+    var p=loc[n.id], on=String(n.id)===String(sel),v=String(n.value||n.id);
+    s+='<g transform="translate('+p.join(' ')+')"><circle role="button" tabindex="0" aria-label="'+esc(v)+'" data-id="'+esc(n.id)+'" r="29" style="stroke:#ff9b61;fill:'+(on?'#ff9b61':'#302622')+'"/><text text-anchor="middle" y="5" style="font-size:14px;pointer-events:none;fill:'+(on?'#161514':'#fff6ec')+'">'+esc(String(n.type).slice(0,5))+'</text><text text-anchor="middle" y="46" style="font-size:13px;paint-order:stroke;stroke:#171717;stroke-width:4px;pointer-events:none">'+esc(v.length>13?v.slice(0,11)+'…':v)+'</text></g>';
+   });
+   s+='</svg>';
+  }
+  el.innerHTML=s;
+
+  // Preserve existing entity detail functionality
+  var n=ns.filter(function(x){
+   return String(x.id)===String(sel);
+  })[0];
+
+  if(n){
+   var mine=es.filter(function(e){
+    return String(e.source)===String(n.id)||
+     String(e.target)===String(n.id);
+   });
+
+   var ev=[];
+
+   mine.forEach(function(e){
+    if(e.evidence_event_uuid&&
+     ev.indexOf(e.evidence_event_uuid)<0){
+     ev.push(e.evidence_event_uuid);
+    }
+   });
+
+   de.innerHTML=
+    '<h2 class="h">Entity details</h2>'+
+    '<p class="sub" style="margin:0">Entity type</p>'+
+    '<b style="font-weight:500">'+esc(n.type)+'</b>'+
+    '<p class="sub" style="margin:10px 0 0">Entity value</p>'+
+    '<b class="mono" style="overflow-wrap:anywhere">'+
+    esc(n.value)+'</b>'+
+    '<p class="sub" style="margin:10px 0 0">Memory status</p>'+
+    '<span class="tg'+(n.historical_match?'':' s')+'">'+
+    (n.historical_match?'Historical entity':'New query entity')+
+    '</span>'+
+    (n.graph_traversal==='disabled'?
+     '<p class="tiny">Graph traversal was disabled for this investigation.</p>':'')+
+    '<p class="sub" style="margin:10px 0 0">Relationships</p>'+
+    '<div class="chips">'+
+    (mine.map(function(e){
+     return '<span class="chip mono">'+
+      esc((lbl(e)||'related')+
+       (e.origin?' · '+String(e.origin).replace(/_/g,' '):''))+
+      '</span>';
+    }).join('')||'None')+
+    '</div>'+
+    idList('Evidence event IDs',ev)+noteHtml;
+
+  }else{
+   de.innerHTML=
+    '<h2 class="h">Entity details</h2>'+
+    '<p class="sub">Select an entity to see its details. '+
+    'Direct connections stay highlighted.</p>'+
+    '<p><span class="tg">Historical entity</span></p>'+
+    '<p><span class="tg s">New query entity</span></p>'+
+    noteHtml;
+  }
+ }
+
+ function pick(id){
+  sel=String(sel)===String(id)?null:id;
+  paint();
+ }
+
+ el.onclick=function(e){
+  var c=e.target.closest('circle[data-id]');
+  if(c)pick(c.getAttribute('data-id'));
+ };
+
+ el.onkeydown=function(e){
+  if((e.key==='Enter'||e.key===' ')&&
+   e.target.getAttribute&&
+   e.target.getAttribute('data-id')){
+   e.preventDefault();
+   pick(e.target.getAttribute('data-id'));
+  }
+ };
+
+ paint();
+}
+
+/* ---------- investigation ---------- */
+function mtag(c){var m=c.match_type,s=Number(c.score);
+ if(m==='exact')return'<span class="tg">Exact indicator match</span>';
+ if(m==='semantic')return'<span class="tg s">Retrieval similarity '+s.toFixed(3)+'</span>';
+ if(m==='keyword')return'<span class="tg s">Keyword match, no similarity score</span>';
+ return'<span class="tg s">Match type not provided by this backend version</span>'}
+$('#run').addEventListener('click',function(){var q=$('#iq').value.trim();if(q.length<3){showErr('Describe the investigation in at least 3 characters.');return}
+ guard(this,'Investigating…',async function(){$('#ir').innerHTML='';var r=await api.investigate(q);lastReport=r;
+  var g=r.graph||{nodes:[],edges:[]},hc=r.historical_cases||[],mi=r.matched_indicators||[],ui=r.unmatched_indicators||[],rt=r.retrieval||{};
+  $('#ir').innerHTML='<div class="panel glass"><div class="msg w"><b style="font-weight:500">'+esc(r.assessment)+'</b><br><span class="sub">'+esc(r.summary)+'</span></div>'+
+  '<div class="stats c4 glass" style="margin-top:14px;background:var(--glass)"><div><small>Historical cases</small><strong>'+hc.length+'</strong></div><div><small>Graph nodes</small><strong>'+g.nodes.length+'</strong></div><div><small>Graph edges</small><strong>'+g.edges.length+'</strong></div><div><small>Unmatched indicators</small><strong>'+ui.length+'</strong></div></div>'+
+  '<h2 class="h" style="margin-top:20px">Indicators</h2><div class="chips">'+(mi.map(function(x){return'<span class="chip h mono">'+esc(x)+'</span>'}).join('')+ui.map(function(x){return'<span class="chip mono" title="Not found in historical memory">'+esc(x)+' (new)</span>'}).join('')||'<span class="sub">No supported indicators were extracted from this query.</span>')+'</div>'+
+  (r.retrieval?'<div class="fields" style="margin-top:12px"><div><small>Semantic results considered</small>'+esc(rt.vector_results==null?'n/a':rt.vector_results)+'</div><div><small>Graph hops requested</small>'+esc(rt.graph_hops_requested==null?'n/a':rt.graph_hops_requested)+'</div><div><small>Graph node limit</small>'+esc(rt.graph_limit==null?'n/a':rt.graph_limit)+'</div></div>':'')+
+  '<h2 class="h" style="margin-top:20px">Entity graph results</h2>'+(g.nodes.length?'<div class="gw"><div class="gc" id="gs2"></div><div class="panel glass" id="gd2" style="padding:18px"></div></div>':'<p class="sub">No graph entities were returned for this query.</p>')+
+  '<h2 class="h" style="margin-top:20px">Historical cases</h2>'+(hc.length?hc.map(function(c){return'<div class="item"><div class="head"><div><b>'+esc(c.title||'Untitled case')+'</b><br><code>'+esc(c.case_uuid)+'</code></div>'+mtag(c)+'</div><div class="fields"><div><small>Severity</small>'+esc(c.severity||'Unknown')+'</div><div><small>Analyst verdict</small>'+esc(c.verdict||'No verdict recorded')+'</div></div>'+preview(c.description||'No description available.')+'</div>'}).join(''):'<p class="sub">No matching historical cases found.</p>')+
+  '<p class="tiny">Historical similarity is a retrieval signal, not proof of malicious activity. Verify the original evidence before reaching a conclusion.</p></div>';
+  if(g.nodes.length)drawGraph('gs2','gd2',g)})});
+function graphPage(){var gp=$('#gp'),g=lastReport&&lastReport.graph;
+ if(g&&g.nodes&&g.nodes.length){gp.innerHTML='<div class="gw"><div class="gc" id="gs"></div><div class="panel glass" id="gd" style="padding:18px"></div></div>';drawGraph('gs','gd',g)}
+ else gp.innerHTML='<div class="panel glass empty"><h2 class="h">Graph is query-driven</h2><p class="sub">Norvex displays entities and relationships returned by the investigation API. It will not fabricate edges to make the graph look connected.</p><a class="btn go" href="#investigate">Open investigation</a></div>'}
+
+/* ---------- audit ---------- */
+async function loadAudit(){var d=await guard($('#rf'),null,function(){return api.audit()});if(!d){$('#ar').innerHTML='';return}
+ var it=d.items||[],vd=d.verdicts||[];
+ $('#ar').innerHTML='<div class="panel glass"><h2 class="h">Ingested events</h2><p class="sub">Latest '+it.length+' events (the API returns at most 100 here).</p><div class="wrap"><table class="tbl"><tr><th>Event type</th><th>Origin</th><th>Occurred</th><th>Ingested</th><th>Source dataset</th><th>Actor</th><th>SHA-256</th></tr>'+(it.length?it.map(function(r){return'<tr><td>'+esc(r.event_type)+'</td><td><span class="tg'+(r.synthetic?' s':'')+'">'+(r.synthetic?'Synthetic':'Imported')+'</span></td><td>'+esc(fdate(r.occurred_at))+'</td><td>'+esc(fdate(r.ingested_at))+'</td><td>'+esc(r.source_dataset)+'</td><td>'+esc(r.actor||'Not recorded')+'</td><td><code title="'+esc(r.record_sha256)+'">'+esc(String(r.record_sha256||'').slice(0,20))+'…</code></td></tr>'}).join(''):'<tr><td colspan="7">No audit events recorded yet.</td></tr>')+'</table></div></div>'+
+ '<div class="panel glass"><h2 class="h">Analyst verdict history</h2><div class="wrap"><table class="tbl"><tr><th>Verdict</th><th>Analyst</th><th>Reason</th><th>Case</th><th>Recorded</th></tr>'+(vd.length?vd.map(function(r){return'<tr><td>'+vtag(r.verdict)+'</td><td>'+esc(r.analyst)+'</td><td>'+esc(r.reason)+'</td><td><code>'+esc(r.case_uuid)+'</code></td><td>'+esc(fdate(r.created_at))+'</td></tr>'}).join(''):'<tr><td colspan="5">No analyst verdicts recorded yet.</td></tr>')+'</table></div></div>'}
+
+/* ---------- router (hash based; landing sections use ids starting l-) ---------- */
+var titles={overview:'Overview',datasets:'Dataset Manager',cases:'Case Explorer',memory:'Memory Search',graph:'Knowledge Graph',investigate:'Investigation',audit:'Audit History'};
+var loaders={overview:refresh,cases:loadCases,graph:graphPage,audit:loadAudit};
+function route(){var id=(location.hash||'#home').slice(1);curRoute=id;
+ if(id.indexOf('l-')===0){document.body.dataset.mode='home';var t=document.getElementById(id);if(t)t.scrollIntoView();return}
+ if(id==='signin'){document.body.dataset.mode='signin';document.title='Norvex: Sign in';window.scrollTo(0,0);return}
+ if(titles[id]){if(!token){loginMsg('');location.hash='signin';return}
+  document.body.dataset.mode='app';
+  $$('main>.view').forEach(function(v){v.classList.toggle('on',v.id==='v-'+id)});
+  $$('.side a,.tabs a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+id)});
+  document.title='Norvex: '+titles[id];window.scrollTo(0,0);showErr('');
+  ensureSession().then(function(ok){if(ok&&curRoute===id){if(id!=='overview')refresh();if(loaders[id])loaders[id]()}});return}
+ document.body.dataset.mode='home';document.title='Norvex: investigative memory for SOC teams';window.scrollTo(0,0)}
+{document.body.classList.add('mock');$('#mockbar').hidden=false;$('#mockpill').hidden=false}
+window.addEventListener('hashchange',route);route();
+
+const artControl=document.getElementById('pauseArt');
+let still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function updateArt(){
+ document.querySelector('.nx-wire').style.animationPlayState=still?'paused':'running';
+ artControl.textContent=still?'Play motion':'Pause motion';
+}
+artControl.onclick=()=>{still=!still;updateArt()};
+updateArt();
+</script></body></html>
