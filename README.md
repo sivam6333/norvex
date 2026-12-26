@@ -1,28 +1,52 @@
-# Norvex · SOC investigation memory
+# Norvex
 
-Look up a security event, compare its description with earlier cases and inspect shared observables. Analysts can record verdicts separately from the original evidence. Similarity is a lead that requires review.
+[Try the hosted demo](https://sivamdangua.pages.dev/norvex/)
 
-## Architecture
+I started Norvex with a question I had while looking at network flows. If an IP shows up again a month later, how quickly can I find the older case, see what connected the two events and check what the analyst decided?
 
-- React and TypeScript provide the analyst interface.
-- FastAPI validates requests and handles case search and authentication.
-- PostgreSQL with pgvector stores evidence and vectors. MiniLM encodes descriptions during consolidation.
-- Neo4j connects observations to entities for graph traversal.
+I keep the raw evidence, searchable descriptions and analyst verdicts separate. That lets me revisit a decision without changing the original event. I also strip known dataset labels from the text used for retrieval. A label like BENIGN would give away part of the answer.
 
-## Local setup
+## How I search a case
 
-Use Python 3.11 or 3.12, Node.js 22 and Docker Compose. From a fresh checkout run the following in separate stages.
+FastAPI saves events in PostgreSQL and links the observables in Neo4j. Consolidation uses the pretrained [MiniLM model](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) to turn descriptions into 384 numbers each. I store those vectors in pgvector and compare them by cosine distance.
 
-1. Run `python setup_env.py` in the repository root once. This creates private credentials and refuses to overwrite an existing file.
-2. Run `docker compose up -d` and check both services with `docker compose ps`.
-3. Create a virtual environment with `python -m venv .venv`, activate it, then run `python -m pip install -r backend/requirements.txt`.
-4. Run `python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000`.
-5. In a second terminal run `cd frontend`, `npm ci` and `npm run dev`. Open http://127.0.0.1:5173 and use the admin credentials in your local .env file.
+I check exact indicators first. If they fill the result list, I skip the model. Otherwise I use similar descriptions to fill the remaining places. The graph helps me trace shared entities back to the evidence. A strong match still needs someone to review it. I haven't trained a threat classifier or measured detection accuracy.
 
-Check http://127.0.0.1:8000/api/health and the interactive API docs at /docs. Run `python -m pytest tests` for the memory tests.
+## Run locally
 
-## Data and scope
+I use Python 3.11 or newer and Docker Compose. Start in the project folder with a fresh Python virtual environment activated. Use a separate copy for testing and keep the ports free.
 
-Use synthetic events or your own authorized data. For CIC-IDS2017, obtain the [dataset from UNB](https://www.unb.ca/cic/datasets/ids-2017.html) separately and read `python scripts/import_cicids2017.py --help`. Start with --dry-run. The first embedding pass may need internet access to download the model.
+```sh
+python setup_env.py
+python -m pip install -r backend/requirements.txt
+python -m unittest discover -s tests -v
+docker compose up -d --wait
+python scripts/check_databases.py
+python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+```
 
-This is a local academic prototype. Do not expose it to the internet or use real incident logs in public demos. The repository excludes database contents, original datasets and credentials.
+Open http://127.0.0.1:8000 and sign in with the local credentials in .env. Setup creates this file once. Keep it private. Refreshing clears the dashboard session. Use Sign out to revoke your session. Sessions expire after 45 minutes and are cleared by restarting the single local server process. Run one worker.
+
+## Try a small example
+
+Save these two rows as a UTF-8 CSV and open Dataset Manager. The addresses are reserved for documentation. Upload the file, run consolidation and search for 192.0.2.10. Both rows share that source. The first embedding run may download the model.
+
+```csv
+timestamp,source_ip,destination_ip,destination_port,protocol
+2026-07-01T09:00:00,192.0.2.10,198.51.100.5,443,TCP
+2026-07-02T11:30:00,192.0.2.10,198.51.100.8,443,TCP
+```
+
+The CSV endpoint accepts up to 8 MiB and 5,000 rows. Each normalized event must fit in 64 KiB. It treats uploaded rows as ordinary observations, including this example. Use the JSON endpoint with the synthetic flag set to true if you need synthetic records counted separately.
+
+For a larger experiment I use [CIC-IDS2017](https://www.unb.ca/cic/datasets/ids-2017.html). Place the original TrafficLabelling files under dataset/GeneratedLabelledFlows/TrafficLabelling and run `python scripts/import_cicids2017.py --dry-run --max-rows 10`. The limit applies per file. The importer skips BENIGN rows, so I wouldn't use its results to estimate real traffic prevalence.
+
+## Scope
+
+I built this for one local analyst. The login limit is shared across the process. The tests substitute database calls and the database check only verifies connectivity and schema access. Writes to the two databases can get out of sync if one fails. Keep this on loopback and use example data for demos.
+
+## Testing with disposable databases
+
+I run `python scripts/test_integration.py` from the project root after caching MiniLM locally. It uses separate Docker volumes, random loopback ports and two synthetic events. It checks duplicate handling, a graph lookup, feedback and vector search, then removes its own containers and volumes. Use `--config-only` to validate the temporary Compose configuration without starting any containers.
+
+The local FastAPI server serves the dashboard in frontend/dist. It uses a same-origin API, a session token held in memory and raw UTF-8 CSV uploads. No Node packages are needed. The separate public demo contains only example data. Its mock responses are fixed. I keep the local application and private logs off the public site.

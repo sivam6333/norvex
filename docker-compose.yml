@@ -1,7 +1,6 @@
 services:
   postgres:
     image: pgvector/pgvector:pg16
-    container_name: norvex-postgres
     environment:
       POSTGRES_DB: norvex
       POSTGRES_USER: norvex
@@ -15,7 +14,6 @@ services:
       retries: 20
   neo4j:
     image: neo4j:5-community
-    container_name: norvex-neo4j
     environment:
       NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?required}
       NEO4J_server_memory_heap_initial__size: 512m
