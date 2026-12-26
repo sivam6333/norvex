@@ -5,7 +5,7 @@ import sys
 import time
 from pathlib import Path
 from datetime import datetime
-import requests
+import httpx
 
 FOLDER = Path(r"dataset/GeneratedLabelledFlows/TrafficLabelling")
 
@@ -31,21 +31,32 @@ def parse_timestamp(value):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--dry-run", action="store_true")
-    p.add_argument("--batch-size", type=int, default=5000)
+    p.add_argument("--batch-size", type=int, default=500)
     p.add_argument("--max-rows", type=int, default=0)
     p.add_argument("--url", default="http://127.0.0.1:8000")
-    p.add_argument("--username", default="admin")
-    p.add_argument("--password", default=os.getenv("NORVEX_ADMIN_PASSWORD", ""))
+    p.add_argument("--username", default="analyst")
     args = p.parse_args()
+    if args.url not in {"http://127.0.0.1:8000", "http://localhost:8000"}:
+        p.error("Use the local Norvex API")
+    if not 1 <= args.batch_size <= 5000:
+        p.error("Batch size must be between 1 and 5000")
 
-    session = requests.Session()
+    if args.max_rows < 0:
+        p.error("Row limit cannot be negative")
+    with httpx.Client(trust_env=False, follow_redirects=False) as session:
+        run(args, session)
+
+
+def run(args, session):
 
     if not args.dry_run:
-        if not args.password:
+        from getpass import getpass
+        password = os.getenv("NORVEX_ADMIN_PASSWORD") or getpass("Local admin password: ")
+        if not password:
             sys.exit("Set NORVEX_ADMIN_PASSWORD first.")
         response = session.post(
             args.url + "/api/auth/login",
-            json={"username": args.username, "password": args.password},
+            json={"username": args.username, "password": password},
             timeout=30
         )
         response.raise_for_status()
@@ -92,10 +103,10 @@ def main():
                 row["timestamp"] = parse_timestamp(timestamp)
 
                 record = {
+                    **row,
                     "source_dataset": filename,
                     "event_type": "network_flow",
                     "synthetic": False,
-                    **row
                 }
 
                 batch.append(record)
