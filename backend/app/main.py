@@ -2,19 +2,67 @@ from secrets import compare_digest
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 import csv, io, json, uuid
 from datetime import datetime, timezone
-from fastapi import FastAPI, Depends, HTTPException, UploadFile, File
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI, Depends, HTTPException, Request, Query
+from starlette.concurrency import run_in_threadpool
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from .config import PROJECT_ROOT
+from collections import deque
+from time import monotonic
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 from neo4j import GraphDatabase
 from .config import settings
 from .db import get_db, ping_db
-from .security import create_token, require_user
+from .security import create_token, require_user, revoke_token
 from .memory import sha256_json, extract_entities, embed, embed_many
 
-app = FastAPI(title="Norvex API", version="1.0.0", description="Persistent investigative memory for security operations")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
+app = FastAPI(title="Norvex API", version="1.0.0", docs_url=None, redoc_url=None, openapi_url=None)
+login_attempts = deque()
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request, exc):
+    return JSONResponse({"detail": "Invalid request fields"}, status_code=422)
+
+
+@app.middleware("http")
+async def guard(request: Request, call_next):
+    if request.method == "POST":
+        if request.url.path == "/api/auth/login":
+            now = monotonic()
+            while login_attempts and now - login_attempts[0] >= 60:
+                login_attempts.popleft()
+            if len(login_attempts) >= 10:
+                return JSONResponse({"detail": "Try again in a minute"}, 429)
+            login_attempts.append(now)
+        upload = request.url.path in {"/api/ingest/csv", "/api/ingest/json"}
+        cap = 8 * 1024 * 1024 if upload else 32768
+        size = request.headers.get("content-length", "")
+        if not size.isascii() or not size.isdecimal() or len(size) > 10:
+            return JSONResponse({"detail": "Content length required"}, 411)
+        if int(size) > cap:
+            return JSONResponse({"detail": "Request too large"}, 413)
+        if int(size) and not request.url.path.endswith("/csv") and request.headers.get("content-type","").split(";")[0].lower() != "application/json":
+            return JSONResponse({"detail": "Expected JSON"}, 415)
+    return await call_next(request)
+
+
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.update({
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+        "X-Frame-Options": "DENY",
+        "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    })
+    return response
 
 _graph_schema_ready = False
 GROUND_TRUTH_KEYS = {
@@ -65,11 +113,11 @@ class VerdictRequest(BaseModel):
 def health():
     result = {"api": "ok", "postgres": "unknown", "neo4j": "unknown"}
     try: ping_db(); result["postgres"] = "ok"
-    except Exception as e: result["postgres"] = f"error: {type(e).__name__}"
+    except Exception: result["postgres"] = "unavailable"
     try:
-        with graph_driver() as d: d.verify_connectivity(); ensure_graph_schema(d)
+        with graph_driver() as d: d.verify_connectivity()
         result["neo4j"] = "ok"
-    except Exception as e: result["neo4j"] = f"error: {type(e).__name__}"
+    except Exception: result["neo4j"] = "unavailable"
     result["ready"] = result["postgres"] == "ok" and result["neo4j"] == "ok"
     return result
 
@@ -80,6 +128,8 @@ def login(body: Login):
     if not (valid_user and valid_password):
         raise HTTPException(status_code=401, detail="Invalid username or password")
     return {"access_token": create_token(body.username), "token_type": "bearer"}
+
+app.post("/api/auth/logout")(revoke_token)
 
 @app.get("/api/auth/me")
 def me(user: str = Depends(require_user)):
@@ -101,6 +151,24 @@ def ingest_json(payload: dict, db=Depends(get_db), user: str = Depends(require_u
     if not isinstance(records, list) or not records:
         raise HTTPException(400, "Body must contain a non-empty 'events' array")
     if len(records) > 5000: raise HTTPException(413, "Maximum 5,000 events per batch")
+    if any(not isinstance(r, dict) or not r or not isinstance(r.get("synthetic", False), bool)
+           for r in records):
+        raise HTTPException(400, "Invalid event or synthetic flag")
+    for record in records:
+        timestamp = record.get("timestamp") or record.get("event_time")
+        if timestamp is not None:
+            try:
+                datetime.fromisoformat(timestamp)
+            except (ValueError, TypeError):
+                raise HTTPException(400, "Expected an ISO timestamp") from None
+        if not isinstance(record.get("source_dataset", ""), str):
+            raise HTTPException(400, "Invalid source name")
+        try:
+            encoded = json.dumps(record, allow_nan=False, ensure_ascii=False).encode()
+        except (UnicodeError, ValueError, RecursionError):
+            raise HTTPException(400, "Invalid event encoding") from None
+        if b"\\u0000" in encoded or len(encoded) > 65536:
+            raise HTTPException(400, "Event contains a null character or exceeds 64 KiB")
     count = 0
     duplicates = 0
     case_ids = set()
@@ -108,10 +176,10 @@ def ingest_json(payload: dict, db=Depends(get_db), user: str = Depends(require_u
     with graph_driver() as driver:
         ensure_graph_schema(driver)
         for record in records:
-            if not isinstance(record, dict): continue
+            record_hash = sha256_json(record)
             raw_event_id = record.get("event_id")
             try:
-                event_uuid = uuid.UUID(str(raw_event_id)) if raw_event_id else uuid.uuid5(uuid.NAMESPACE_URL, sha256_json(record))
+                event_uuid = uuid.UUID(str(raw_event_id)) if raw_event_id else uuid.uuid5(uuid.NAMESPACE_URL, record_hash)
             except ValueError:
                 event_uuid = uuid.uuid5(uuid.NAMESPACE_URL, str(raw_event_id))
             event_time = record.get("timestamp") or record.get("event_time")
@@ -125,7 +193,7 @@ def ingest_json(payload: dict, db=Depends(get_db), user: str = Depends(require_u
             inserted = db.execute(text("""INSERT INTO audit_events(event_uuid,event_type,occurred_at,source_dataset,synthetic,raw_record,ground_truth,record_sha256,actor)
                 VALUES(:id,:typ,:ts,:src,:syn,CAST(:raw AS jsonb),CAST(:truth AS jsonb),:hash,:actor)
                 ON CONFLICT(event_uuid) DO NOTHING RETURNING id"""),
-                {"id":str(event_uuid),"typ":str(record.get("event_type", "network_event")),"ts":event_time,"src":source,"syn":synthetic,"raw":json.dumps(record,default=str),"truth":json.dumps(ground_truth,default=str),"hash":sha256_json(record),"actor":user}).first()
+                {"id":str(event_uuid),"typ":str(record.get("event_type", "network_event")),"ts":event_time,"src":source,"syn":synthetic,"raw":json.dumps(record,default=str),"truth":json.dumps(ground_truth,default=str),"hash":record_hash,"actor":user}).first()
             if not inserted:
                 duplicates += 1
                 continue
@@ -138,7 +206,6 @@ def ingest_json(payload: dict, db=Depends(get_db), user: str = Depends(require_u
                     RETURNING entity_uuid"""), {"id":str(uuid.uuid4()),"typ":typ,"val":value,"ts":event_time,"syn":synthetic}).scalar_one()
                 ids.append((typ,value,str(ent_id)))
             # Only direct relationships observed in a single network flow are created.
-            by_type = {t:v for t,v,_ in ids}
             normalized_record = {str(k).strip().lower().replace(" ","_"):v for k,v in record.items()}
             source_ip = next((normalized_record.get(k) for k in ("src_ip","source_ip","srcip") if normalized_record.get(k)),None)
             destination_ip = next((normalized_record.get(k) for k in ("dst_ip","destination_ip","dstip") if normalized_record.get(k)),None)
@@ -159,12 +226,12 @@ def ingest_json(payload: dict, db=Depends(get_db), user: str = Depends(require_u
             case_uuid = uuid.uuid5(uuid.NAMESPACE_URL, f"norvex-case:{case_ref}")
             case_ids.add(str(case_uuid))
             title = str(record.get("title") or f"Investigation {case_ref}")[:240]
-            description = json.dumps(safe_context, default=str)[:8000]
+            description = json.dumps(safe_context, default=str, separators=(",", ":"))
             db.execute(text("INSERT INTO cases(case_uuid,title,description,severity,status,created_at,synthetic) VALUES(:id,:title,:desc,:sev,'open',COALESCE(CAST(:ts AS timestamptz),now()),:syn) ON CONFLICT(case_uuid) DO UPDATE SET updated_at=now()"),
                 {"id":str(case_uuid),"title":title,"desc":description,"sev":str(record.get("severity","unknown")),"ts":event_time,"syn":synthetic})
             evidence_uuid = uuid.uuid5(uuid.NAMESPACE_URL, f"norvex-evidence:{event_uuid}")
             db.execute(text("INSERT INTO evidence(evidence_uuid,case_uuid,audit_event_uuid,evidence_type,description,source_reference,integrity_sha256,synthetic) VALUES(:id,:case,:event,:typ,:desc,:src,:hash,:syn)"),
-                {"id":str(evidence_uuid),"case":str(case_uuid),"event":str(event_uuid),"typ":str(record.get("event_type","network_event")),"desc":title,"src":str(source),"hash":sha256_json(record),"syn":synthetic})
+                {"id":str(evidence_uuid),"case":str(case_uuid),"event":str(event_uuid),"typ":str(record.get("event_type","network_event")),"desc":title,"src":str(source),"hash":record_hash,"syn":synthetic})
             memory_uuid = uuid.uuid5(uuid.NAMESPACE_URL, f"norvex-memory:{event_uuid}")
             memory_content = f"{title}. {description}"
             db.execute(text("INSERT INTO memories(memory_uuid,case_uuid,memory_type,content,verification_status,confidence,source_references) VALUES(:id,:case,'case_summary',:content,'unverified',0.0,CAST(:refs AS jsonb))"),
@@ -186,7 +253,7 @@ def ingest_json(payload: dict, db=Depends(get_db), user: str = Depends(require_u
                 MERGE (e:Entity {entity_uuid:ent.id})
                 SET e.entity_type=ent.type, e.canonical_value=ent.value, e.synthetic=ent.synthetic
                 MERGE (e)-[:OBSERVED_IN]->(ev)
-                WITH row
+                WITH DISTINCT row
                 WHERE row.src_id IS NOT NULL AND row.dst_id IS NOT NULL
                 MATCH (src:Entity {entity_uuid:row.src_id})
                 MATCH (dst:Entity {entity_uuid:row.dst_id})
@@ -198,28 +265,43 @@ def ingest_json(payload: dict, db=Depends(get_db), user: str = Depends(require_u
 
 
 @app.post("/api/ingest/csv")
-async def ingest_csv(file: UploadFile = File(...), db=Depends(get_db), user: str = Depends(require_user)):
-    if not (file.filename or "").lower().endswith(".csv"):
-        raise HTTPException(400, "Upload a CSV file")
+async def ingest_csv(request: Request, db=Depends(get_db), user: str = Depends(require_user)):
+    if request.headers.get("content-type", "").split(";")[0].lower() != "text/csv":
+        raise HTTPException(415, "Expected text/csv")
+    raw = bytearray()
+    async for part in request.stream():
+        if len(raw) + len(part) > 8 * 1024 * 1024:
+            raise HTTPException(413, "Maximum CSV size is 8 MiB")
+        raw.extend(part)
+    return await run_in_threadpool(process_csv, raw, db, user)
 
-    raw = await file.read(50 * 1024 * 1024 + 1)
-    if len(raw) > 50 * 1024 * 1024:
-        raise HTTPException(413, "CSV maximum size is 50 MB per upload")
 
+def process_csv(raw, db, user):
     try:
-        try:
-            content = raw.decode("utf-8-sig")
-        except UnicodeDecodeError:
-            content = raw.decode("cp1252")
-
-        rows = list(csv.DictReader(io.StringIO(content)))
-    except Exception as exc:
-        raise HTTPException(400, "Could not parse CSV")
+        content = raw.decode("utf-8-sig")
+        if "\x00" in content:
+            raise HTTPException(400, "Invalid CSV character")
+        reader = csv.reader(io.StringIO(content), strict=True)
+        headers = [h.strip() for h in next(reader, [])]
+        keys = {h.lower().replace(" ", "_") for h in headers}
+        if (not 1 <= len(headers) <= 128 or len(keys) != len(headers)
+                or any(not h or len(h) > 128 for h in headers)
+                or keys.intersection({"synthetic", "raw_source", "source_dataset", "event_type"})):
+            raise HTTPException(400, "Missing, duplicate or reserved CSV column")
+        rows = []
+        for values in reader:
+            if not values:
+                continue
+            if len(rows) >= 5000:
+                raise HTTPException(413, "Maximum 5,000 rows per upload")
+            if len(values) != len(headers):
+                raise HTTPException(400, "Inconsistent CSV row width")
+            rows.append(dict(zip(headers, values)))
+    except (UnicodeError, csv.Error):
+        raise HTTPException(400, "Expected a valid UTF-8 CSV") from None
 
     if not rows:
         raise HTTPException(400, "CSV contains no data rows")
-    if len(rows) > 5000:
-        raise HTTPException(413, "Maximum 5,000 rows per upload; use the batch importer for larger files")
 
     normalized = []
 
@@ -247,8 +329,14 @@ async def ingest_csv(file: UploadFile = File(...), db=Depends(get_db), user: str
                     break
                 except ValueError:
                     continue
-            if parsed:
-                row["timestamp"] = parsed.isoformat()
+            if parsed is None:
+                try:
+                    parsed = datetime.fromisoformat(timestamp)
+                except ValueError:
+                    raise HTTPException(400, "Invalid timestamp") from None
+            row["timestamp"] = parsed.isoformat()
+        else:
+            row.pop("timestamp", None)
 
         aliases = {
             "source_ip": ("source_ip", "src_ip", "srcip"),
@@ -264,7 +352,7 @@ async def ingest_csv(file: UploadFile = File(...), db=Depends(get_db), user: str
                 row[target] = value
 
         normalized.append({
-            "source_dataset": file.filename,
+            "source_dataset": "upload.csv",
             "event_type": "network_flow",
             "raw_source": dict(row),
             "synthetic": False,
@@ -274,7 +362,7 @@ async def ingest_csv(file: UploadFile = File(...), db=Depends(get_db), user: str
     return ingest_json({"events": normalized}, db, user)
 
 @app.post("/api/memory/consolidate")
-def consolidate(limit:int=200, db=Depends(get_db), user:str=Depends(require_user)):
+def consolidate(limit:int=Query(200,ge=1,le=500), db=Depends(get_db), user:str=Depends(require_user)):
     # Embedding generation is deliberately a separate, resumable batch operation.
     rows=db.execute(text("SELECT id,content FROM memories WHERE embedding IS NULL ORDER BY id LIMIT :lim"),{"lim":max(1,min(limit,1000))}).mappings().all()
     if not rows: return {"processed":0,"remaining":0,"message":"No pending memories"}
@@ -372,7 +460,7 @@ def cases(
 
 
 @app.get("/api/memory/search")
-def memory_search(q: str, limit: int = 8, db=Depends(get_db), user: str = Depends(require_user)):
+def memory_search(q: str = Query(min_length=1,max_length=1000), limit: int = Query(8,ge=1,le=30), db=Depends(get_db), user: str = Depends(require_user)):
     import re
 
     if not 1 <= len(q.strip()) <= 1000:
@@ -482,42 +570,9 @@ def memory_search(q: str, limit: int = 8, db=Depends(get_db), user: str = Depend
 
 @app.post("/api/investigate")
 def investigate(body: InvestigateRequest, db=Depends(get_db), user: str = Depends(require_user)):
-    q = body.query
-    vector = embed(q)
-
-    if vector:
-        # Retrieve the best-matching memory for each case, then rank unique cases.
-        found = db.execute(text("""
-            SELECT case_uuid, title, description, severity, verdict, score
-            FROM (
-                SELECT DISTINCT ON (c.case_uuid)
-                    c.case_uuid,
-                    c.title,
-                    c.description,
-                    c.severity,
-                    c.verdict,
-                    1 - (m.embedding <=> CAST(:v AS vector)) AS score
-                FROM memories m
-                JOIN cases c ON c.case_uuid = m.case_uuid
-                WHERE m.embedding IS NOT NULL
-                ORDER BY c.case_uuid, m.embedding <=> CAST(:v AS vector)
-            ) AS ranked
-            ORDER BY score DESC
-            LIMIT :lim
-        """), {"v": str(vector), "lim": body.top_k}).mappings().all()
-    else:
-        found = db.execute(
-            text("""
-                SELECT case_uuid, title, description, severity, verdict,
-                       0.0 AS score
-                FROM cases
-                WHERE title ILIKE :q OR description ILIKE :q
-                ORDER BY created_at DESC
-                LIMIT :lim
-            """),
-            {"q": f"%{q}%", "lim": body.top_k}
-        ).mappings().all()
-
+    q = body.query.strip()
+    if len(q) < 3:
+        raise HTTPException(422, "Enter a query")
     # Extract exact observable indicators from the query.
     import re
     import ipaddress
@@ -577,10 +632,13 @@ def investigate(body: InvestigateRequest, db=Depends(get_db), user: str = Depend
         "ICMP": ["ICMP", "1"]
     }
 
+    candidates = sorted(set(candidates))
+    if len(candidates) > 16:
+        raise HTTPException(422, "Investigate at most 16 indicators at a time")
     exact_groups = []
     exact_params = {}
 
-    for index, (typ, value) in enumerate(sorted(set(candidates))):
+    for index, (typ, value) in enumerate(candidates):
         field_conditions = []
 
         accepted_values = (
@@ -594,7 +652,7 @@ def investigate(body: InvestigateRequest, db=Depends(get_db), user: str = Depend
                 key = f"exact_{index}_{field_index}_{value_index}"
 
                 field_conditions.append(
-                    f"(description::jsonb ->> '{field}') = :{key}"
+                    f"(CASE WHEN description IS JSON OBJECT THEN description::jsonb ->> '{field}' END) = :{key}"
                 )
 
                 exact_params[key] = accepted_value
@@ -621,8 +679,46 @@ def investigate(body: InvestigateRequest, db=Depends(get_db), user: str = Depend
         ).mappings().all()
 
 
-    
-    # Exact matches first; semantic results fill the remaining slots.
+
+    vector = None
+    found = []
+    if len(exact_found) < body.top_k:
+        vector = embed(q)
+
+        if vector:
+            # Retrieve the best-matching memory for each case, then rank unique cases.
+            found = db.execute(text("""
+                SELECT case_uuid, title, description, severity, verdict, score
+                FROM (
+                    SELECT DISTINCT ON (c.case_uuid)
+                        c.case_uuid,
+                        c.title,
+                        c.description,
+                        c.severity,
+                        c.verdict,
+                        1 - (m.embedding <=> CAST(:v AS vector)) AS score
+                    FROM memories m
+                    JOIN cases c ON c.case_uuid = m.case_uuid
+                    WHERE m.embedding IS NOT NULL
+                    ORDER BY c.case_uuid, m.embedding <=> CAST(:v AS vector)
+                ) AS ranked
+                ORDER BY score DESC
+                LIMIT :lim
+            """), {"v": str(vector), "lim": body.top_k}).mappings().all()
+        else:
+            found = db.execute(
+                text("""
+                    SELECT case_uuid, title, description, severity, verdict,
+                           0.0 AS score
+                    FROM cases
+                    WHERE title ILIKE :q OR description ILIKE :q
+                    ORDER BY created_at DESC
+                    LIMIT :lim
+                """),
+                {"q": f"%{q}%", "lim": body.top_k}
+            ).mappings().all()
+
+
     combined = []
     seen_cases = set()
 
@@ -643,10 +739,12 @@ def investigate(body: InvestigateRequest, db=Depends(get_db), user: str = Depend
     matched = []
     unmatched = []
 
-    with graph_driver() as driver:
-        ensure_graph_schema(driver)
-
-        for typ, value in sorted(set(candidates)):
+    from contextlib import nullcontext
+    traverse = candidates and body.max_hops
+    with graph_driver() if traverse else nullcontext() as driver:
+        if traverse:
+            ensure_graph_schema(driver)
+        for typ, value in candidates:
             depth = min(body.max_hops, 3)
 
             if depth == 0:
@@ -770,14 +868,15 @@ def investigate(body: InvestigateRequest, db=Depends(get_db), user: str = Depend
         "matched_indicators": sorted(set(matched)),
         "unmatched_indicators": sorted(set(unmatched)),
         "retrieval": {
-            "vector_results": len(found),
+            "vector_results": sum(item["match_type"] == "semantic" for item in found),
             "graph_hops_requested": body.max_hops,
             "graph_limit": 200
         }
     }
 
 @app.post("/api/cases/{case_uuid}/verdict")
-def submit_verdict(case_uuid:str,body:VerdictRequest,db=Depends(get_db),user:str=Depends(require_user)):
+def submit_verdict(case_uuid:uuid.UUID,body:VerdictRequest,db=Depends(get_db),user:str=Depends(require_user)):
+    case_uuid = str(case_uuid)
     allowed={"benign","malicious","suspicious","inconclusive"}
     if body.verdict.lower() not in allowed: raise HTTPException(400,f"Verdict must be one of {sorted(allowed)}")
     row=db.execute(text("SELECT case_uuid FROM cases WHERE case_uuid=:id"),{"id":case_uuid}).first()
@@ -788,8 +887,12 @@ def submit_verdict(case_uuid:str,body:VerdictRequest,db=Depends(get_db),user:str
     return {"saved":True,"case_uuid":case_uuid,"verdict":body.verdict.lower(),"note":"Verdict stored as analyst feedback; memory consolidation is a separate auditable operation."}
 
 @app.get("/api/audit")
-def audit(limit:int=100,db=Depends(get_db),user:str=Depends(require_user)):
+def audit(limit:int=Query(100,ge=1,le=500),db=Depends(get_db),user:str=Depends(require_user)):
     safe_limit=max(1,min(limit,500))
     rows=db.execute(text("SELECT event_uuid,event_type,occurred_at,ingested_at,source_dataset,synthetic,record_sha256,actor FROM audit_events ORDER BY id DESC LIMIT :lim"),{"lim":safe_limit}).mappings().all()
     verdicts=db.execute(text("SELECT verdict_uuid,case_uuid,analyst,verdict,reason,created_at FROM analyst_verdicts ORDER BY id DESC LIMIT :lim"),{"lim":safe_limit}).mappings().all()
     return {"items":[dict(r) for r in rows],"verdicts":[dict(r) for r in verdicts]}
+
+frontend = PROJECT_ROOT / "frontend" / "dist"
+if (frontend / "index.html").is_file():
+    app.mount("/", StaticFiles(directory=frontend, html=True), name="frontend")
