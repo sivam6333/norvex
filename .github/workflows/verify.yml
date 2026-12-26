@@ -29,4 +29,5 @@ jobs:
         run: |
           python -m venv "$RUNNER_TEMP/audit"
           "$RUNNER_TEMP/audit/bin/pip" install pip-audit
-          "$RUNNER_TEMP/audit/bin/pip-audit" --path "$(python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')"
+          python -m pip list --format=freeze | sed -E '/^torch==/s/[+]cpu$//' > "$RUNNER_TEMP/installed.txt"
+          "$RUNNER_TEMP/audit/bin/pip-audit" --strict --no-deps --disable-pip -r "$RUNNER_TEMP/installed.txt"
